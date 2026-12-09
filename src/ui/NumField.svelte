@@ -5,6 +5,9 @@
 	// sortir jusqu'aux bornes dures `hardMin`/`hardMax` : point orange au bout concerné.
 	// `def` : valeur par défaut, une petite flèche ↺ y ramène quand la valeur en diffère.
 	// `compact` : libellé court collé au champ ; `mixed` : plusieurs valeurs derrière (« mixte »).
+	// TROIS ZONES (SlatShape, 2026-12-02) : vert = `min`…`max` (conseillé) ; orange = jusqu'à `warnMin` /
+	// `warnMax` (par défaut un quart de la plage au-delà de chaque borne) ; rouge = au-delà, jusqu'aux bornes
+	// DURES `hardMin` / `hardMax` (ce qui ferait planter le moteur).
 	// Gratter alors que le texte est sélectionné : le champ lâche le focus, la valeur suit en direct.
 	//
 	// L'outil fournit ce qui lui est propre : `format(v)` / `parse(texte)` (unités, pouces…),
@@ -19,6 +22,8 @@
 		max = 100000,
 		hardMin = undefined,
 		hardMax = undefined,
+		warnMin = undefined,
+		warnMax = undefined,
 		step = 1,
 		decimals = 0,
 		hint = '',
@@ -116,7 +121,13 @@
 	const low = $derived(ranged && Number.isFinite(value) && value < min - 1e-9);
 	const high = $derived(ranged && Number.isFinite(value) && value > max + 1e-9);
 	const outside = $derived(low || high);
-	const rangeTip = $derived(ranged && texts.range ? texts.range(fmt(min), fmt(max), suffix) : '');
+	// zone : orange (limite) tant qu'on reste dans la marge, rouge au-delà
+	const softLo = $derived(warnMin ?? min - 0.25 * (max - min));
+	const softHi = $derived(warnMax ?? max + 0.25 * (max - min));
+	const over = $derived(outside && ((low && value < softLo - 1e-9) || (high && value > softHi + 1e-9)));
+	// `texts.range` / `texts.limit` / `texts.over` : (min, max, unité) → bulle selon la zone
+	const zoneText = $derived(over ? (texts.over ?? texts.range) : outside ? (texts.limit ?? texts.range) : texts.range);
+	const rangeTip = $derived(ranged && zoneText ? zoneText(fmt(min), fmt(max), suffix) : '');
 	const canReset = $derived(typeof def === 'number' && Number.isFinite(def) && Number.isFinite(value) && Math.abs(value - def) > 1e-9 && !disabled);
 	const resetTip = $derived(canReset ? (texts.reset ? texts.reset(`${fmt(def)} ${suffix}`.trim()) : `↺ ${fmt(def)} ${suffix}`.trim()) : '');
 	function reset() {
@@ -125,7 +136,7 @@
 	}
 </script>
 
-<div class="nf" class:compact class:mixed class:disabled class:scrubbing class:outside class:with-eye={!!eye} class:eyed={!!eyeColor} style:--eye={eyeColor} title={[title || hint, rangeTip].filter(Boolean).join(' · ') || undefined}>
+<div class="nf" class:compact class:mixed class:disabled class:scrubbing class:outside class:over class:with-eye={!!eye} class:eyed={!!eyeColor} style:--eye={eyeColor} title={[title || hint, rangeTip].filter(Boolean).join(' · ') || undefined}>
 	<span
 		class="lbl"
 		role="slider"
@@ -183,7 +194,7 @@
 		<!-- position dans la plage conseillée : DANS le champ, jamais au-delà de son bord ; hors plage,
 		     un point orange au bout concerné (2026-11-18 : « au minimum, jaune et la ligne va jusqu'au
 		     bout, ça déborde : pas logique ») -->
-		{#if ratio != null}<span class="rail" class:low class:high><span class="fill" style:width={`${(ratio * 100).toFixed(2)}%`}></span></span>{/if}
+		{#if ratio != null}<span class="rail" class:low class:high class:over><span class="fill" style:width={`${(ratio * 100).toFixed(2)}%`}></span></span>{/if}
 	</label>
 	{#if eye}{@render eye()}{/if}
 </div>
@@ -368,6 +379,29 @@
 	}
 	.outside .box {
 		border-color: color-mix(in srgb, var(--kit-warn) 55%, var(--kit-border-2));
+	}
+	/* vert franc dans la plage conseillée */
+	.fill {
+		background: var(--kit-ok, var(--kit-accent));
+	}
+	/* rouge : hors de ce qui est prévu */
+	.rail.over::before,
+	.rail.over::after {
+		background: var(--kit-err);
+		width: 6px;
+		height: 6px;
+		top: -2px;
+	}
+	.rail.over .fill {
+		background: var(--kit-err);
+		opacity: 0.95;
+	}
+	.over .box {
+		border-color: color-mix(in srgb, var(--kit-err) 70%, var(--kit-border-2));
+		background: color-mix(in srgb, var(--kit-err) 7%, var(--kit-surface-2));
+	}
+	.over input {
+		color: var(--kit-err);
 	}
 	input {
 		width: 100%;

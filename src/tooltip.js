@@ -10,6 +10,8 @@
  *  - bulle visible (ou cachée il y a moins de 450 ms) et on passe à un voisin : elle GLISSE jusqu'à
  *    lui, sa taille s'anime et le texte change en fondu croisé ;
  *  - au-dessus du bouton, en dessous si la place manque ; bornée à l'écran ;
+ *  - `use:tooltip={{ text, place: 'left' }}` : à GAUCHE du bouton (2026-12-03 : la bulle du bouton Rayons X,
+ *    posée dessous faute de place au-dessus, recouvrait le sous-bouton Boule qui s'ouvre dessous) ;
  *  - rien au toucher ; « Animations » coupées ou « réduire les animations » : sans mouvement.
  */
 import { motion } from './ui/motion.js';
@@ -29,6 +31,7 @@ const CSS = `
 border:1px solid var(--kit-border-2,#444);border-radius:7px;background:var(--kit-surface,#222);box-shadow:var(--kit-shadow,0 8px 24px rgba(0,0,0,.25));
 color:var(--kit-ink,#eee);font:500 11.5px/1.35 var(--kit-sans,system-ui);opacity:0;transform-origin:50% 100%;will-change:transform,opacity}
 .kit-tip.below{transform-origin:50% 0}
+.kit-tip.side{transform-origin:100% 50%}
 .kit-tip.anim{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .14s ease,width .2s cubic-bezier(.2,.8,.2,1),height .2s cubic-bezier(.2,.8,.2,1)}
 .kit-tip>span{display:block;transition:opacity .1s ease}
 .kit-tip.kit-ruler{visibility:hidden;transition:none;left:-9999px;top:-9999px;height:auto}
@@ -62,8 +65,8 @@ function ensure(node) {
 	}
 }
 
-/** Taille du texte et place de la bulle pour `node`. */
-function layout(node, text) {
+/** Taille du texte et place de la bulle pour `node` (`place` : 'left' = à gauche si la place y est). */
+function layout(node, text, place) {
 	ruler.textContent = text;
 	// taille EXACTE arrondie au-dessus : `offsetWidth` arrondit parfois en dessous, le texte passait
 	// alors à la ligne dans la bulle et la hauteur, mesurée pour une ligne, coupait la seconde
@@ -71,16 +74,21 @@ function layout(node, text) {
 	const w = Math.ceil(rr.width) + 1;
 	const h = Math.ceil(rr.height);
 	const r = node.getBoundingClientRect();
+	if (place === 'left' && r.left - 10 - w >= M) {
+		const y = Math.max(M, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - M - h));
+		return { w, h, x: Math.round(r.left - 10 - w), y: Math.round(y), below: false, side: true };
+	}
 	const below = r.top - h - 10 < M;
 	const cx = Math.max(M + w / 2, Math.min(r.left + r.width / 2, window.innerWidth - M - w / 2));
 	return { w, h, x: Math.round(cx - w / 2), y: Math.round(below ? r.bottom + 8 : r.top - 8 - h), below };
 }
 
-function show(node, text, enter) {
+function show(node, text, enter, place) {
 	ensure(node);
 	const anim = moving();
-	const p = layout(node, text);
+	const p = layout(node, text, place);
 	el.classList.toggle('below', p.below);
+	el.classList.toggle('side', !!p.side);
 	clearTimeout(st.fadeTimer);
 	if (enter || !anim) {
 		// arrivée : posée sans transition, un peu réduite, puis elle s'ouvre vers sa place
@@ -90,7 +98,7 @@ function show(node, text, enter) {
 		el.style.width = `${p.w}px`;
 		el.style.height = `${p.h}px`;
 		el.style.opacity = anim ? '0' : '1';
-		el.style.transform = anim ? `translate(${p.x}px, ${p.y + (p.below ? -4 : 4)}px) scale(0.92)` : `translate(${p.x}px, ${p.y}px)`;
+		el.style.transform = anim ? `translate(${p.x + (p.side ? 4 : 0)}px, ${p.y + (p.side ? 0 : p.below ? -4 : 4)}px) scale(0.92)` : `translate(${p.x}px, ${p.y}px)`;
 		if (anim) {
 			void el.offsetWidth;
 			el.classList.add('anim');
@@ -136,16 +144,19 @@ function hide() {
 
 if (typeof window !== 'undefined') window.addEventListener('scroll', () => st.visible && hide(), { capture: true, passive: true });
 
-export function tooltip(node, text) {
-	let cur = text;
+/** `use:tooltip={'texte'}` ou `use:tooltip={{ text, place: 'left' }}`. */
+const norm = (v) => (v && typeof v === 'object' ? { text: v.text ?? '', place: v.place ?? null } : { text: v, place: null });
+
+export function tooltip(node, value) {
+	let { text: cur, place } = norm(value);
 	function enter(e) {
 		if (!cur || e?.pointerType === 'touch') return;
 		clearTimeout(st.hideTimer);
 		clearTimeout(st.showTimer);
 		st.node = node;
-		if (st.visible) return show(node, cur, false);
-		if (performance.now() - st.lastHide < WARM) return show(node, cur, true);
-		st.showTimer = setTimeout(() => st.node === node && show(node, cur, true), DELAY);
+		if (st.visible) return show(node, cur, false, place);
+		if (performance.now() - st.lastHide < WARM) return show(node, cur, true, place);
+		st.showTimer = setTimeout(() => st.node === node && show(node, cur, true, place), DELAY);
 	}
 	function leave() {
 		if (st.node !== node) return;
@@ -159,11 +170,11 @@ export function tooltip(node, text) {
 	node.addEventListener('pointerleave', leave);
 	node.addEventListener('pointerdown', down);
 	return {
-		update(t) {
-			cur = t;
+		update(v) {
+			({ text: cur, place } = norm(v));
 			if (st.node !== node) return;
-			if (!t) return hide();
-			if (st.visible) show(node, t, false);
+			if (!cur) return hide();
+			if (st.visible) show(node, cur, false, place);
 		},
 		destroy() {
 			if (st.node === node) hide();

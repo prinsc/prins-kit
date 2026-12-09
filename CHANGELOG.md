@@ -4,6 +4,37 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.7.0] - 2026-12-09
+
+### Ajouté
+Demande du 2026-12-09 : « les menus, les popups, les tooltips (animations etc.) communs à SlatShape ; pas deux
+fois le code, tout dans prins-kit, tous mes projets le récupèrent ». Origine : SlatShape. Textes en props,
+jetons `--kit-*` seulement.
+- `portal` : sort un élément vers la racine du thème (`[data-kit-root]`, sinon `<body>`). Les outils posent
+  `data-kit-root` sur leur racine.
+- `Modal` : fenêtre commune (voile + boîte en `pop`, en-tête titre / icône / croix, snippets `head` et `foot`,
+  `width`, `flush`, `dismissable`, Échap, focus).
+- `Menu` : menu déroulant (snippet `trigger`, classes `kit-item` / `kit-mhead` / `kit-msep`, `align`, `up`).
+- `Select` : liste déroulante maison (clavier, première lettre, en portail).
+- `Section` : étape repliable SANS numéro (résumé replié, pastille d'alerte, `open` + `ontoggle`).
+- `SlotNumber` / `SlotText` : chiffres qui roulent (`SlotText` reçoit le `t` de l'outil).
+- `ProMark` (étincelle dorée Pro / anneau gratuit, `href`, `tip`, `onclick`), `TipNote` (mot Ko-fi),
+  `DesktopOnly` (pas d'éditeur sous 760 px ni en paysage de téléphone).
+- `LangMenu` : menu des langues de SlatShape (liens toujours dans le DOM, ouverture en échelle + fondu,
+  `options` [{ id, label, name }], `href(id)`, `onpick`). Blondel et gen-schema l'utilisent. **Drapeaux par
+  défaut** (`flags={false}` pour les retirer, snippet `flag` pour les remplacer).
+- `Window` : grande fenêtre à volets (la fenêtre Exporter de SlatShape) : liste par familles à gauche, pastille qui
+  glisse, détail qui s'efface puis remonte bloc par bloc (Web Animations, mêmes courbes que GSAP), classes de détail
+  `kit-wtitle`, `kit-wdesc`, `kit-wtext`, `kit-wwarn`, `kit-wrow`, `kit-wlbl`, `kit-wsub`, `kit-wgo`, `kit-wbtn`.
+  SlatShape (Exporter) et Blondel (Exporter) l'utilisent.
+- `Flag` : drapeaux SVG de SlatShape + de, it, pt / pt-BR (Brésil), pt-PT ; langue inconnue = rectangle neutre.
+
+### Modifié
+- `tooltip` : `use:tooltip={{ text, place: 'left' }}` (bulle à gauche du bouton).
+- `NumField` : trois zones (vert conseillé, orange jusqu'à `warnMin` / `warnMax`, rouge au-delà),
+  `texts.limit` / `texts.over`.
+- `Check` : `bare` (case seule). `Help` : sortie en portail (plus coupée par un conteneur).
+
 ## [0.6.0] - 2026-11-25
 
 ### Ajouté

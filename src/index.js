@@ -17,3 +17,17 @@ export { default as NumField } from './ui/NumField.svelte';
 export { default as Help } from './ui/Help.svelte';
 export { default as Split } from './ui/Split.svelte';
 export { default as LoadBar } from './ui/LoadBar.svelte';
+// kit 0.7.0 : menus, fenêtres, listes, étapes, chiffres qui roulent (SlatShape → kit, sans copie)
+export { portal } from './ui/portal.js';
+export { default as Modal } from './ui/Modal.svelte';
+export { default as Window } from './ui/Window.svelte';
+export { default as Menu } from './ui/Menu.svelte';
+export { default as Select } from './ui/Select.svelte';
+export { default as LangMenu } from './ui/LangMenu.svelte';
+export { default as Flag } from './ui/Flag.svelte';
+export { default as Section } from './ui/Section.svelte';
+export { default as SlotNumber } from './ui/SlotNumber.svelte';
+export { default as SlotText } from './ui/SlotText.svelte';
+export { default as ProMark } from './ui/ProMark.svelte';
+export { default as TipNote } from './ui/TipNote.svelte';
+export { default as DesktopOnly } from './ui/DesktopOnly.svelte';

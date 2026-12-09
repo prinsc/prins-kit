@@ -1,10 +1,12 @@
 <script>
 	// Bulle d'aide « ? » (Blondel, puis SlatShape, puis le kit) : survol à la souris, toucher au
 	// doigt (le toucher l'épingle, un second toucher ou un clic ailleurs la ferme). En
-	// `position: fixed` : les panneaux qui défilent ne la coupent pas.
+	// `position: fixed`, sortie à la racine du thème (`portal`) : ni un panneau qui défile ni un conteneur
+	// (vue 3D en `container-type`) ne la coupent ou ne la décalent.
 	// `title` / `body` : textes de l'outil (`body` peut contenir <b>) ; `aria` : nom du bouton.
 	import { CircleHelp } from 'lucide-svelte';
 	import { pop } from './motion.js';
+	import { portal } from './portal.js';
 
 	let { title = '', body = '', aria = '' } = $props();
 	const h = $derived({ t: title, b: body });
@@ -69,7 +71,7 @@
 	<CircleHelp size={12} />
 </button>
 {#if open}
-	<div class="pop" class:below={pos.below} style="left:{pos.left}px; top:{pos.top}px; width:{W}px" role="tooltip" transition:pop={{ origin: pos.below ? 'top center' : 'bottom center', base: pos.below ? '' : 'translateY(-100%)', y: pos.below ? -4 : 4, duration: 150 }}>
+	<div use:portal class="pop" class:below={pos.below} style="left:{pos.left}px; top:{pos.top}px; width:{W}px" role="tooltip" transition:pop={{ origin: pos.below ? 'top center' : 'bottom center', base: pos.below ? '' : 'translateY(-100%)', y: pos.below ? -4 : 4, duration: 150 }}>
 		<strong>{h.t}</strong>
 		<p>{@html h.b}</p>
 	</div>

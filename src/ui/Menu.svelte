@@ -1,0 +1,120 @@
+<script>
+	// Menu déroulant commun (compte, langue, historique… ; SlatShape puis le kit) : un déclencheur et un
+	// panneau qui « pop » depuis lui. Clic ailleurs ou Échap = fermer.
+	// `trigger({ open, toggle, close })` : le bouton (à l'outil : icône, infobulle, aria-expanded={open}) ;
+	// `children({ close })` : le contenu. Classes prêtes pour le contenu : `kit-item` (ligne cliquable, <a> ou
+	// <button>, `.on` = choisie), `kit-mhead` (en-tête : adresse, plan…), `kit-msep` (séparateur).
+	// `align` : 'right' (défaut, sous le bord droit), 'left', 'center'. `up` : s'ouvre vers le haut.
+	import { pop } from './motion.js';
+
+	let { open = $bindable(false), align = 'right', up = false, width = 250, label = '', class: cls = '', trigger, children } = $props();
+	let root = $state(null);
+	const toggle = () => (open = !open);
+	const close = () => (open = false);
+	const origin = $derived(`${up ? 'bottom' : 'top'} ${align === 'center' ? 'center' : align}`);
+</script>
+
+<svelte:window onpointerdown={(e) => open && root && !root.contains(e.target) && close()} onkeydown={(e) => open && e.key === 'Escape' && close()} />
+
+<div class="kit-menu-root" bind:this={root}>
+	{@render trigger?.({ open, toggle, close })}
+	{#if open}
+		<div
+			class="kit-menu {align} {cls}"
+			class:up
+			role="menu"
+			aria-label={label || undefined}
+			style:width={typeof width === 'number' ? `${width}px` : width}
+			transition:pop={{ origin, base: align === 'center' ? 'translateX(-50%)' : '', y: up ? 6 : -6 }}
+		>
+			{@render children?.({ close })}
+		</div>
+	{/if}
+</div>
+
+<style>
+	.kit-menu-root {
+		position: relative;
+		display: inline-flex;
+	}
+	.kit-menu {
+		position: absolute;
+		top: calc(100% + 6px);
+		z-index: 60;
+		max-height: min(70dvh, 520px);
+		overflow-y: auto;
+		padding: 4px;
+		background: var(--kit-surface);
+		border: 1px solid var(--kit-border-2);
+		border-radius: var(--kit-radius);
+		box-shadow: var(--kit-shadow);
+		color: var(--kit-ink);
+	}
+	.kit-menu.right {
+		right: 0;
+	}
+	.kit-menu.left {
+		left: 0;
+	}
+	.kit-menu.center {
+		left: 50%;
+		transform: translateX(-50%);
+	}
+	.kit-menu.up {
+		top: auto;
+		bottom: calc(100% + 6px);
+	}
+	.kit-menu :global(.kit-mhead) {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		padding: 8px;
+		border-bottom: 1px solid var(--kit-border);
+		margin-bottom: 4px;
+		font-size: 12.5px;
+		color: var(--kit-ink);
+		overflow-wrap: anywhere;
+	}
+	.kit-menu :global(.kit-msep) {
+		height: 1px;
+		margin: 4px 0;
+		background: var(--kit-border);
+		border: 0;
+	}
+	.kit-menu :global(.kit-item) {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		min-height: 30px;
+		padding: 0 8px;
+		border: 0;
+		background: transparent;
+		color: var(--kit-ink-2);
+		font: 500 12.5px/1 var(--kit-sans);
+		text-align: left;
+		text-decoration: none;
+		border-radius: 4px;
+		cursor: pointer;
+	}
+	.kit-menu :global(.kit-item:hover),
+	.kit-menu :global(.kit-item:focus-visible) {
+		background: var(--kit-surface-2);
+		color: var(--kit-ink);
+		outline: none;
+	}
+	.kit-menu :global(.kit-item.on) {
+		color: var(--kit-ink);
+	}
+	.kit-menu :global(.kit-item.on::after) {
+		content: '';
+		margin-left: auto;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--kit-accent);
+	}
+	.kit-menu :global(form) {
+		margin: 0;
+	}
+</style>

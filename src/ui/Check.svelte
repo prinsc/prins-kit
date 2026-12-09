@@ -1,8 +1,9 @@
 <script>
 	// Case à cocher MAISON (2026-11-18 : « les input checkbox doivent être les nôtres, pas un truc
 	// natif, même dans la bannière cookie ») : une case arrondie qui se remplit, la coche se trace.
-	// `children` : le libellé (texte ou balisage) ; tout le libellé est cliquable.
-	let { checked = $bindable(false), disabled = false, onchange = (v) => {}, children, label = '' } = $props();
+	// `children` : le libellé (texte ou balisage) ; tout le libellé est cliquable. `bare` : la case seule
+	// (le libellé reste pour les lecteurs d'écran).
+	let { checked = $bindable(false), disabled = false, onchange = (v) => {}, children, label = '', bare = false } = $props();
 	function toggle() {
 		if (disabled) return;
 		checked = !checked;
@@ -14,7 +15,7 @@
 	<span class="box" aria-hidden="true">
 		<svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.7 L9.6 3.6" /></svg>
 	</span>
-	{#if children}<span class="lb">{@render children()}</span>{:else if label}<span class="lb">{label}</span>{/if}
+	{#if children}<span class="lb">{@render children()}</span>{:else if label && !bare}<span class="lb">{label}</span>{/if}
 </button>
 
 <style>
