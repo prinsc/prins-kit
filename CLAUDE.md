@@ -31,7 +31,7 @@ Design d'ensemble : `eleazar-portfolio-v2/docs/superpowers/specs/2026-10-18-outi
 | `SupportCard` + `KOFI_URL`, `KOFI_BLUE` | encart Ko-fi (`ko-fi.com/eleazar_k`), assets officiels Ko-fi (AVIF) dans `src/assets/` |
 | `KofiCup` | tasse officielle Ko-fi (`size`, `alt`), pour le bouton de soutien des barres d'outils |
 | `ToolSwitcher` + `TOOLS`, `toolHref`, `pick`, `toolById` | menu « Outils kltk », registre des outils |
-| `BlondelLogo` | logo de Blondel (en couleurs, faces sombres en `currentColor`) |
+| `BlondelLogo` | logo de Blondel (2026-12-11) : `size` = hauteur du B, `name` = logo entier (nom en `currentColor`, B vert selon le thème), `mono`. Tracés GÉNÉRÉS dans `blondel-brand.js` par `blondel/docs/logo/kit/build.py` (aussi exportés : `BLONDEL_SYMBOL`, `BLONDEL_WORD`, `BLONDEL_METRICS`, `BLONDEL_COLORS`) : ne jamais les retoucher à la main |
 | `@prinsc/prins-kit/server` | `createLeadHandler`, `createFeedbackHandler` (relais vers admin.kltk.be) |
 | `@prinsc/prins-kit/auth` | comptes par le studio : `createViewerHandle` (`locals.supabase` + `locals.viewer`), `createLoginHandler` (`/auth/login`, pose le `state`), `createSsoHandler` (`/auth/sso`, exige ce `state`), `createLogoutHandler`, `loginUrl` (→ `/auth/login` de l'outil), `studioUrl` ; `viewerHandle` (viewer nul) pour un outil sans compte. Voir l'en-tête de `src/auth/index.js` |
 

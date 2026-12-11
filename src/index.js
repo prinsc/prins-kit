@@ -7,6 +7,8 @@ export { default as SupportCard } from './SupportCard.svelte';
 export { default as KofiCup } from './KofiCup.svelte';
 export { default as ToolSwitcher } from './ToolSwitcher.svelte';
 export { default as BlondelLogo } from './BlondelLogo.svelte';
+// tracés et couleurs du logo de Blondel (GÉNÉRÉS par blondel/docs/logo/kit/build.py) : page /marque de Blondel
+export { BLONDEL_METRICS, BLONDEL_SYMBOL, BLONDEL_WORD, BLONDEL_COLORS } from './blondel-brand.js';
 // Briques d'interface communes (origine : SlatShape, la plus aboutie ; kit 0.6.0). Textes en props,
 // jetons --kit-* seulement.
 export { motion, motionMs, pop, veil } from './ui/motion.js';
