@@ -4,6 +4,32 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.9.0] - 2026-12-11
+
+### Changé (cassant pour Blondel seulement)
+- Logo de Blondel : le nom passe en **Unbounded 600 vectorisé** (la typographie du logo de SlatShape), à droite du B
+  (capitales = la moitié du B, centrées sur lui). Le B (symbole) ne change pas, mais `BLONDEL_SYMBOL` est recalé en
+  y = 0 (boîte 136 × 150). `BLONDEL_WORD` = le logo horizontal (627,4 × 150 ; `letters` : le B puis chaque lettre du
+  nom). `BLONDEL_METRICS` : mesures du B + `name` (police, capitale, hauteur d'x, ligne de base, écart). Généré par
+  `blondel/docs/logo/kit/build.py`.
+
+### Ajouté
+- `BLONDEL_WORDMARK` : le nom seul (tracé, x, largeur, écart depuis le B).
+- `reveal`, `scrub` (`ui/scrollFx.js`) : animations au défilement des pages du site, venues de l'accueil de SlatShape
+  (qui garde pour l'instant sa copie `lib/scrollFx.js` : à remplacer par celles-ci). Suivent `motion.enabled` et
+  « réduire les animations ». `revealAll()` montre d'un coup les blocs en attente ; `reveal` l'appelle tout seul
+  avant un saut vers une ancre de la page (clic sur un lien `#…`, `hashchange`, page ouverte avec un `#`) : sinon le
+  saut visait un bloc encore décalé, qui remontait ensuite sous la barre collante. Les pages coupent la transition
+  sur `.still`.
+
+## [0.8.1] - 2026-12-11 (jamais publié seul : parti avec la 0.9.0)
+
+### Corrigé
+- `SlotNumber` (et donc `SlotText`) : des rouleaux pouvaient rester figés entre deux chiffres (page /pro de
+  SlatShape, même sans glisser). Une bande n'est un calque (`will-change`) que pendant qu'elle tourne : au repos
+  le navigateur la repeint à sa vraie place. Une boucle d'images perdue (rAF qui ne revient pas, onglet caché)
+  est relancée, puis les rouleaux sont posés net sur leur chiffre. Moins de calques au repos, aussi.
+
 ## [0.7.0] - 2026-12-09
 
 ### Ajouté

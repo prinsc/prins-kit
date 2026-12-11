@@ -8,10 +8,12 @@ export { default as KofiCup } from './KofiCup.svelte';
 export { default as ToolSwitcher } from './ToolSwitcher.svelte';
 export { default as BlondelLogo } from './BlondelLogo.svelte';
 // tracés et couleurs du logo de Blondel (GÉNÉRÉS par blondel/docs/logo/kit/build.py) : page /marque de Blondel
-export { BLONDEL_METRICS, BLONDEL_SYMBOL, BLONDEL_WORD, BLONDEL_COLORS } from './blondel-brand.js';
+export { BLONDEL_METRICS, BLONDEL_SYMBOL, BLONDEL_WORDMARK, BLONDEL_WORD, BLONDEL_COLORS } from './blondel-brand.js';
 // Briques d'interface communes (origine : SlatShape, la plus aboutie ; kit 0.6.0). Textes en props,
 // jetons --kit-* seulement.
 export { motion, motionMs, pop, veil } from './ui/motion.js';
+// animations au défilement des pages du site (accueils de SlatShape et de Blondel)
+export { reveal, revealAll, scrub } from './ui/scrollFx.js';
 export { default as Seg } from './ui/Seg.svelte';
 export { default as Switch } from './ui/Switch.svelte';
 export { default as Check } from './ui/Check.svelte';

@@ -15,6 +15,10 @@
 	// et 46 : visuellement on va croire que ça a changé ») ; un chiffre qui garde sa valeur (46 → 47 : le 4)
 	// ne tourne pas non plus, seuls ceux qui changent roulent.
 	// Rendu serveur et avant le montage : le texte tel quel (indexable). Animations coupées : net.
+	// Jamais figé entre deux chiffres (2026-12-11, /pro de SlatShape : « parfois ça bloque comme ça », rouleaux
+	// arrêtés à mi-course, sans glissé) : une bande n'est un calque (`will-change`) que PENDANT qu'elle tourne
+	// (au repos, le navigateur la repeint à sa vraie place : plus d'image de calque périmée) ; une boucle
+	// d'images qui ne revient pas (rAF perdu, onglet caché) est relancée, puis les rouleaux sont posés net.
 	import { onMount, untrack } from 'svelte';
 	import { motionMs } from './motion.js';
 
@@ -33,14 +37,21 @@
 	});
 
 	const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-	const reels = new Map(); // clé → rouleau { strip, p, vel, to, w, z, blur }
+	const reels = new Map(); // clé → rouleau { strip, p, vel, to, w, z, blur, on }
 	const SETTLE = 180; // ms de calme avant l'arrêt des rouleaux
-	const st = { at: 0, dir: 1, spinning: false, value: untrack(() => value), text: untrack(() => String(text)), raf: 0, prev: 0, armed: false, timer: 0 };
+	const st = { at: 0, dir: 1, spinning: false, value: untrack(() => value), text: untrack(() => String(text)), raf: 0, prev: 0, seen: 0, kicked: false, guard: 0, armed: false, timer: 0 };
+	const STALL = 250; // ms sans image alors que des rouleaux bougent : la boucle est perdue
 	const mod10 = (x) => ((x % 10) + 10) % 10;
 	/** Le chiffre où le rouleau va s'arrêter (ou est arrêté). */
 	const goal = (r) => mod10(Math.round(r.to));
 
 	function draw(r) {
+		// calque seulement pendant le mouvement : au repos, la bande est repeinte à sa vraie place
+		const on = r.spin || r.p !== r.to || r.vel !== 0;
+		if (on !== r.on) {
+			r.on = on;
+			r.strip.style.willChange = on ? 'transform' : '';
+		}
 		r.strip.style.transform = `translateY(calc(${-mod10(r.p)} * 1lh))`;
 		const s = Math.abs(r.vel);
 		const blur = s > 28 ? 1.2 : s > 14 ? 0.6 : 0;
@@ -49,10 +60,37 @@
 			r.strip.style.filter = blur ? `blur(${blur}px)` : '';
 		}
 	}
+	/** Pose chaque rouleau net sur son chiffre (celui du texte, sinon sa cible) et arrête la boucle. */
+	function snap() {
+		const want = new Map(digitsOf(text));
+		for (const [key, r] of reels) {
+			const d = want.get(key) ?? goal(r);
+			Object.assign(r, { p: d, to: d, vel: 0, spin: false });
+			draw(r);
+		}
+		st.spinning = false;
+		cancelAnimationFrame(st.raf);
+		st.raf = 0;
+	}
+	/** Garde : tant que la boucle tourne, elle doit recevoir des images. Sinon on la relance une fois (une
+	 *  longue tâche a pu la retarder), puis on pose les rouleaux net (rAF perdu, onglet caché). */
+	function guard() {
+		st.guard = 0;
+		if (!st.raf) return;
+		if (performance.now() - st.seen > STALL) {
+			if (st.kicked) return snap();
+			st.kicked = true;
+			cancelAnimationFrame(st.raf);
+			st.raf = requestAnimationFrame(frame);
+		}
+		st.guard = setTimeout(guard, STALL + 50);
+	}
 
 	function frame(now) {
 		const dt = Math.min(0.05, Math.max(0, (now - st.prev) / 1000));
 		st.prev = now;
+		st.seen = performance.now();
+		st.kicked = false;
 		let moving = false;
 		for (const r of reels.values()) {
 			if (r.spin) {
@@ -83,9 +121,15 @@
 		st.raf = moving ? requestAnimationFrame(frame) : 0;
 	}
 	const wake = () => {
-		if (st.raf) return;
-		st.prev = performance.now();
+		const t = performance.now();
+		if (st.raf) {
+			if (t - st.seen < STALL) return; // la boucle tourne
+			cancelAnimationFrame(st.raf); // perdue : on la relance
+		}
+		st.prev = st.seen = t;
+		st.kicked = false;
 		st.raf = requestAnimationFrame(frame);
+		if (!st.guard) st.guard = setTimeout(guard, STALL + 50);
 	};
 
 	/** Arrêt d'un rouleau sur `v` (`i` : son rang depuis la gauche). Un rouleau LANCÉ (on tirait la glissière) fait
@@ -131,7 +175,7 @@
 
 	/** Action : un rouleau naît (au montage, ou chiffre qui apparaît). */
 	function reel(strip, c) {
-		const r = { strip, p: c.v, vel: 0, to: c.v, w: 15, z: 1, blur: 0, spin: false, spinV: 0 };
+		const r = { strip, p: c.v, vel: 0, to: c.v, w: 15, z: 1, blur: 0, spin: false, spinV: 0, on: false };
 		reels.set(c.key, r);
 		if (st.armed && motionMs(1)) {
 			// nouveau chiffre : il arrive en tournant (lancé avec les autres, ou il s'arrête comme eux)
@@ -211,6 +255,7 @@
 		return () => {
 			cancelAnimationFrame(st.raf);
 			clearTimeout(st.timer);
+			clearTimeout(st.guard);
 		};
 	});
 </script>
@@ -259,7 +304,6 @@
 		top: 0;
 		display: flex;
 		flex-direction: column;
-		will-change: transform;
 	}
 	.strip > span {
 		display: block;

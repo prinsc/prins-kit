@@ -33,12 +33,12 @@ Demande d'Eléazar (2026-12-09) :
 | SlatShape (`../slatshape`) | 0.7.0 local | fr en nl es ru sw | référence ; ses copies sont déjà supprimées (Check, Switch, Seg, LoadBar, Select, SlotNumber) |
 | Blondel (`../blondel`) | 0.7.0 local | fr nl en de es it pt(-BR) | étapes, infobulle, Menu, LangMenu, Modal (fenêtre Pro) |
 | gen-schema (`../gen-schema`) | 0.7.0 local | fr nl en | infobulle, Menu, LangMenu, Modal, Select |
-| FacetShape (`../facetshape`, nom provisoire) | **0.5.0** | fr en | **copies** de SlatShape (TopBar, Section, NumField, Seg, Select, Switch, Check, Help, Split, FpsMeter, LoadBar, HistoryMenu, SettingsModal, Flag, Eye, tooltip, motion) ; absent du registre `TOOLS` |
+| Origami (`../origami`, ex-FacetShape) | **0.5.0** | fr en | **copies** de SlatShape (TopBar, Section, NumField, Seg, Select, Switch, Check, Help, Split, FpsMeter, LoadBar, HistoryMenu, SettingsModal, Flag, Eye, tooltip, motion) ; absent du registre `TOOLS` |
 
 ## Inventaire : d'où vient chaque brique
 Légende : ✅ dans le kit · 🟡 encore dans SlatShape (à déplacer) · ✗ l'outil n'en a pas · 📋 copie locale à remplacer.
 
-| Brique | Kit | SlatShape | Blondel | gen-schema | FacetShape |
+| Brique | Kit | SlatShape | Blondel | gen-schema | Origami |
 |---|---|---|---|---|---|
 | Infobulle (bulle qui glisse), `pop` / `veil` / `motionMs`, `portal` | ✅ | kit | kit | kit | 📋 |
 | `Modal` (petite fenêtre) | ✅ | 🟡 chaque fenêtre a sa coquille | ProModal | Modal | 📋 SettingsModal |
@@ -70,10 +70,10 @@ Débloque le déploiement des trois outils.
 Fait le 2026-12-09 (dans 0.7.0 local) : `Flag` + drapeaux par défaut dans `LangMenu`.
 - **`Flag` dans le kit**. Toutes les langues des outils : fr, en, nl, es, ru, sw, de, it, pt (drapeau du **Brésil** :
   les textes portugais de Blondel sont en pt-BR). `LangMenu` montre le drapeau **par défaut**, comme SlatShape (bouton
-  et liste). Le `Flag` de SlatShape et celui de FacetShape disparaissent.
+  et liste). Le `Flag` de SlatShape et celui d'Origami disparaissent.
 - **`HistoryMenu`** dans le kit (étapes nommées : ce qui a changé, avant → après ; saut à une étape). Blondel le
   branche sur son historique (`undo` / `redo` de `store.svelte.js`, à doter de libellés). gen-schema ensuite.
-- **`TopBar`** commune (coquille à snippets : marque, contexte, actions) : SlatShape, Blondel, FacetShape, puis
+- **`TopBar`** commune (coquille à snippets : marque, contexte, actions) : SlatShape, Blondel, Origami, puis
   gen-schema.
 - `AccountMenu` : une seule version (le kit a `Menu` ; mettre la coquille commune dans le kit, l'URL du studio en
   prop).
@@ -100,8 +100,8 @@ Fait le 2026-12-09 (dans 0.7.0 local) : `Window` ; Exporter de SlatShape dessus 
 `Eye`, `FpsMeter`, `Tour` (une seule version pour quatre outils), barre d'état (FPS, chargements), panneau de droite
 redimensionnable (`Split`), dock d'onglets de vue en bas au centre. Blondel : c'est la V1 de son roadbook.
 
-### K4 - FacetShape sur le kit
-Passer FacetShape de 0.5 à la dernière version publiée et supprimer toutes ses copies (voir l'inventaire). L'ajouter
+### K4 - Origami sur le kit
+Passer Origami de 0.5 à la dernière version publiée et supprimer toutes ses copies (voir l'inventaire). L'ajouter
 au registre `TOOLS` (`ToolSwitcher`, cf. son `TODO.md`). Ses parties propres (PlateView, VertexBar, InspectBar,
 SheetsView) restent chez lui. Peut démarrer dès K1 pour les briques déjà dans le kit.
 
@@ -112,13 +112,13 @@ libre à la verticale). À réunir avec `pivotOrbit.js` de SlatShape quand la 3D
 Depuis `slatshape/src/routes/lib/three` : prises de vue (`shot`, `handheld`, `pivotOrbit`), formats vidéo,
 enregistrement image par image (WebCodecs + `mp4-muxer`), timeline (`ShotTimeline`), vue Plateau, chargement HDRI /
 textures Poly Haven, rendu crayon, qualité Rendu (GTAO, profondeur de champ). Prérequis des matières, de la scène et
-de la vidéo de Blondel (V3 à V5) et de la vidéo de montage de FacetShape. Les mouvements prêts (`shotTemplates`)
+de la vidéo de Blondel (V3 à V5) et de la vidéo de montage d'Origami. Les mouvements prêts (`shotTemplates`)
 restent dans chaque outil.
 
 ### K6 - Compte et site
 `CloudMark` + fusion des projets (Blondel, gen-schema), `ConsentBanner`, pied de page / navigation du site si
-FacetShape et Blondel adoptent les pages `/pro` et `/fonctionnalites` de SlatShape.
+Origami et Blondel adoptent les pages `/pro` et `/fonctionnalites` de SlatShape.
 
 ## Coût en langues
 Une brique déplacée ne coûte rien en traduction (textes en props). Une brique **adoptée** par un outil demande ses
-textes dans toutes ses langues : jusqu'à 7 pour Blondel, 3 pour gen-schema, 2 pour FacetShape.
+textes dans toutes ses langues : jusqu'à 7 pour Blondel, 3 pour gen-schema, 2 pour Origami.
