@@ -11,7 +11,7 @@ export { default as BlondelLogo } from './BlondelLogo.svelte';
 export { BLONDEL_METRICS, BLONDEL_SYMBOL, BLONDEL_WORDMARK, BLONDEL_WORD, BLONDEL_COLORS } from './blondel-brand.js';
 // Briques d'interface communes (origine : SlatShape, la plus aboutie ; kit 0.6.0). Textes en props,
 // jetons --kit-* seulement.
-export { motion, motionMs, pop, veil } from './ui/motion.js';
+export { motion, motionMs, pop, veil, cascade, fold } from './ui/motion.js';
 // animations au défilement des pages du site (accueils de SlatShape et de Blondel)
 export { reveal, revealAll, scrub } from './ui/scrollFx.js';
 export { default as Seg } from './ui/Seg.svelte';

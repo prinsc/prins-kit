@@ -4,6 +4,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.10.0] - 2026-12-12
+
+### Ajouté
+- `fold` (`use:fold`, `ui/motion.js`) : dépliage animé d'un `<details>` dans les deux sens (FAQ, lignes de tableau),
+  contenu en cascade (`items`), interruptible, classe `closing` pendant la fermeture. Natif sans JS ou sans animations.
+- `cascade(els, …)` : entrée décalée d'une liste qui vient d'apparaître à la suite d'un geste.
+
+### Changé
+- `Menu`, `LangMenu`, `ToolSwitcher` : les lignes entrent l'une après l'autre (16 ms d'écart) ; `ToolSwitcher` s'ouvre
+  avec la même échelle + fondu que les autres menus (il apparaissait d'un coup) ; le chevron de `LangMenu` se retourne.
+
 ## [0.9.1] - 2026-12-12
 
 ### Corrigé

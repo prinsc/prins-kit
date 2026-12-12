@@ -95,13 +95,61 @@
 		pointer-events: auto;
 		transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
 	}
-	.still .lang-menu {
+	/* les lignes entrent l'une après l'autre, dans le mouvement du panneau */
+	@keyframes kit-item-in {
+		from {
+			opacity: 0;
+			translate: 0 -5px;
+		}
+	}
+	.lang-menu.open a {
+		animation: kit-item-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	.lang-menu.open a:nth-child(2) {
+		animation-delay: 16ms;
+	}
+	.lang-menu.open a:nth-child(3) {
+		animation-delay: 32ms;
+	}
+	.lang-menu.open a:nth-child(4) {
+		animation-delay: 48ms;
+	}
+	.lang-menu.open a:nth-child(5) {
+		animation-delay: 64ms;
+	}
+	.lang-menu.open a:nth-child(6) {
+		animation-delay: 80ms;
+	}
+	.lang-menu.open a:nth-child(7) {
+		animation-delay: 96ms;
+	}
+	.lang-menu.open a:nth-child(8) {
+		animation-delay: 112ms;
+	}
+	.lang-menu.open a:nth-child(n + 9) {
+		animation-delay: 128ms;
+	}
+	.lang-btn :global(svg:last-child) {
+		transition: rotate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.lang-btn[aria-expanded='true'] :global(svg:last-child) {
+		rotate: 180deg;
+	}
+	.still .lang-menu,
+	.still .lang-btn :global(svg) {
 		transition: none;
+	}
+	.still .lang-menu a {
+		animation: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.lang-menu,
-		.lang-menu.open {
+		.lang-menu.open,
+		.lang-btn :global(svg:last-child) {
 			transition: none;
+		}
+		.lang-menu.open a {
+			animation: none;
 		}
 	}
 	.lang-menu a {

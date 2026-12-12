@@ -5,7 +5,7 @@
 	// `children({ close })` : le contenu. Classes prêtes pour le contenu : `kit-item` (ligne cliquable, <a> ou
 	// <button>, `.on` = choisie), `kit-mhead` (en-tête : adresse, plan…), `kit-msep` (séparateur).
 	// `align` : 'right' (défaut, sous le bord droit), 'left', 'center'. `up` : s'ouvre vers le haut.
-	import { pop } from './motion.js';
+	import { pop, motion } from './motion.js';
 
 	let { open = $bindable(false), align = 'right', up = false, width = 250, label = '', class: cls = '', trigger, children } = $props();
 	let root = $state(null);
@@ -22,6 +22,7 @@
 		<div
 			class="kit-menu {align} {cls}"
 			class:up
+			class:still={!motion.enabled}
 			role="menu"
 			aria-label={label || undefined}
 			style:width={typeof width === 'number' ? `${width}px` : width}
@@ -116,5 +117,47 @@
 	}
 	.kit-menu :global(form) {
 		margin: 0;
+	}
+	/* les lignes entrent l'une après l'autre, dans le mouvement du panneau */
+	@keyframes kit-item-in {
+		from {
+			opacity: 0;
+			translate: 0 -5px;
+		}
+	}
+	.kit-menu > :global(*) {
+		animation: kit-item-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	.kit-menu > :global(*:nth-child(2)) {
+		animation-delay: 16ms;
+	}
+	.kit-menu > :global(*:nth-child(3)) {
+		animation-delay: 32ms;
+	}
+	.kit-menu > :global(*:nth-child(4)) {
+		animation-delay: 48ms;
+	}
+	.kit-menu > :global(*:nth-child(5)) {
+		animation-delay: 64ms;
+	}
+	.kit-menu > :global(*:nth-child(6)) {
+		animation-delay: 80ms;
+	}
+	.kit-menu > :global(*:nth-child(7)) {
+		animation-delay: 96ms;
+	}
+	.kit-menu > :global(*:nth-child(8)) {
+		animation-delay: 112ms;
+	}
+	.kit-menu > :global(*:nth-child(n + 9)) {
+		animation-delay: 128ms;
+	}
+	.kit-menu.still > :global(*) {
+		animation: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.kit-menu > :global(*) {
+			animation: none;
+		}
 	}
 </style>

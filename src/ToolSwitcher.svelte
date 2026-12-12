@@ -5,6 +5,7 @@
 	import { LayoutGrid, Network, Columns3, Check } from 'lucide-svelte';
 	import BlondelLogo from './BlondelLogo.svelte';
 	import { TOOLS, SWITCHER_TEXT, pick, toolHref } from './tools.js';
+	import { motion } from './ui/motion.js';
 
 	/** `current` = id du registre de l'outil qui affiche le menu. */
 	let { current, lang = 'fr' } = $props();
@@ -33,7 +34,7 @@
 	>
 		<LayoutGrid size={14} />
 	</button>
-	<nav class="kit-sw-menu" class:open aria-label={tx.title}>
+	<nav class="kit-sw-menu" class:open class:still={!motion.enabled} aria-label={tx.title}>
 		<p class="head">{tx.title}</p>
 		{#each TOOLS as t (t.id)}
 			<a
@@ -82,9 +83,16 @@
 		right: 0;
 		top: calc(100% + 6px);
 		z-index: 40;
-		display: none;
+		display: flex;
 		flex-direction: column;
 		width: 252px;
+		/* même ouverture que les menus du kit : échelle + fondu depuis le bouton (liens toujours dans le DOM) */
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(-6px) scale(0.95);
+		transform-origin: top right;
+		pointer-events: none;
+		transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.18s;
 		padding: 4px;
 		background: var(--kit-surface);
 		border: 1px solid var(--kit-border-2);
@@ -93,7 +101,55 @@
 		font-family: var(--kit-sans);
 	}
 	.kit-sw-menu.open {
-		display: flex;
+		visibility: visible;
+		opacity: 1;
+		transform: none;
+		pointer-events: auto;
+		transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+	}
+	/* les lignes entrent l'une après l'autre, dans le mouvement du panneau */
+	@keyframes kit-item-in {
+		from {
+			opacity: 0;
+			translate: 0 -5px;
+		}
+	}
+	.kit-sw-menu.open > * {
+		animation: kit-item-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	.kit-sw-menu.open > :nth-child(2) {
+		animation-delay: 16ms;
+	}
+	.kit-sw-menu.open > :nth-child(3) {
+		animation-delay: 32ms;
+	}
+	.kit-sw-menu.open > :nth-child(4) {
+		animation-delay: 48ms;
+	}
+	.kit-sw-menu.open > :nth-child(5) {
+		animation-delay: 64ms;
+	}
+	.kit-sw-menu.open > :nth-child(6) {
+		animation-delay: 80ms;
+	}
+	.kit-sw-menu.open > :nth-child(n + 7) {
+		animation-delay: 96ms;
+	}
+	.kit-sw-menu.still,
+	.kit-sw-menu.still.open {
+		transition: none;
+	}
+	.kit-sw-menu.still > * {
+		animation: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.kit-sw-menu,
+		.kit-sw-menu.open {
+			transition: none;
+		}
+		.kit-sw-menu.open > * {
+			animation: none;
+		}
 	}
 	.head {
 		margin: 0;

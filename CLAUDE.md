@@ -23,7 +23,7 @@ Design d'ensemble : `eleazar-portfolio-v2/docs/superpowers/specs/2026-10-18-outi
 | `@prinsc/prins-kit/studio.css` | jetons `--kit-*` sur `.kit-root`, clair via `data-theme="light"` ; styles `.kit-tooltip` |
 | `@prinsc/prins-kit/fonts.css` | Inter (variable) + IBM Plex Mono 400/500/700, fichiers dans `src/fonts/` |
 | `tooltip` (alias `tip`) | action `use:tooltip={'texte'}` : bulle unique qui glisse d'un bouton à l'autre (styles injectés, `.kit-tip`) |
-| `motion`, `motionMs`, `pop`, `veil` | micro-animations ; `motion.enabled` = préférence de l'outil, « réduire les animations » l'emporte |
+| `motion`, `motionMs`, `pop`, `veil`, `cascade`, `fold` | micro-animations (`fold` = dépliage animé d'un `<details>`, `cascade` = entrée décalée d'une liste) ; `motion.enabled` = préférence de l'outil, « réduire les animations » l'emporte |
 | `Seg`, `Switch`, `Check` | segments (`wrap`), interrupteur, case à cocher maison (jamais d'`<input type="checkbox">`) |
 | `NumField` | champ numérique gratté ; `format` / `parse` (unités de l'outil), `def` (↺), `min`/`max` = plage conseillée, `hardMin`/`hardMax`, `texts`, snippets `help` / `eye` |
 | `Help`, `Split`, `LoadBar` | bulle « ? » (`title`, `body`, `aria`), deux panneaux redimensionnables (`storageKey`, `labels`), barre de chargement |
