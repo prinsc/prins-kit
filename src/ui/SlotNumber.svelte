@@ -52,7 +52,8 @@
 			r.on = on;
 			r.strip.style.willChange = on ? 'transform' : '';
 		}
-		r.strip.style.transform = `translateY(calc(${-mod10(r.p)} * 1lh))`;
+		// en % de la bande elle-même (11 cases égales), JAMAIS en `lh` (cf. `.strip > span`)
+		r.strip.style.transform = `translateY(${(-mod10(r.p) * 100) / DIGITS.length}%)`;
 		const s = Math.abs(r.vel);
 		const blur = s > 28 ? 1.2 : s > 14 ? 0.6 : 0;
 		if (blur !== r.blur) {
@@ -305,9 +306,11 @@
 		display: flex;
 		flex-direction: column;
 	}
+	/* une case = une ligne, à sa hauteur NATURELLE (la même que le chiffre invisible). ⚠️ Jamais l'unité `lh` ici :
+	   avec `line-height: normal`, Safari la calcule mal (zoomé à 115 %, une case faisait 31 px au lieu de 27),
+	   et chaque rouleau s'arrêtait entre deux chiffres, d'autant plus que le chiffre est grand (2026-12-12) */
 	.strip > span {
 		display: block;
-		height: 1lh;
 		text-align: center;
 	}
 	.sr {

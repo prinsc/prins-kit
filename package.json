@@ -1,6 +1,6 @@
 {
 	"name": "@prinsc/prins-kit",
-	"version": "0.9.0",
+	"version": "0.9.1",
 	"description": "Kit partagé des outils kltk (Blondel, Gen-Schema, SlatShape…) : jetons « studio », polices, composants d'interface, sélecteur d'outils, relais serveur, fabrication numérique (imbrication, DXF, G-code).",
 	"type": "module",
 	"license": "MIT",

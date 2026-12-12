@@ -4,6 +4,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.9.1] - 2026-12-12
+
+### Corrigé
+- `SlotNumber` (et donc `SlotText`) : dans Safari zoomé (Cmd +), chaque rouleau s'arrêtait ENTRE deux chiffres. La
+  hauteur des cases et le décalage de la bande étaient en `lh` ; avec `line-height: normal`, Safari 27 applique le
+  zoom deux fois à `height: 1lh` (115 % : case de 33 px pour une ligne de 29). Plus aucun `lh` : cases à leur hauteur
+  naturelle, bande décalée en % d'elle-même. Vérifié dans Safari 27.2 à 100, 115 et 150 %.
+
 ## [0.9.0] - 2026-12-11
 
 ### Changé (cassant pour Blondel seulement)
