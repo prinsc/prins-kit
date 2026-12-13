@@ -27,7 +27,7 @@ let ruler = null;
 const st = { node: null, visible: false, lastHide: 0, showTimer: 0, hideTimer: 0, fadeTimer: 0 };
 
 const CSS = `
-.kit-tip{position:fixed;left:0;top:0;z-index:80;pointer-events:none;box-sizing:border-box;width:max-content;max-width:260px;padding:5px 8px;overflow:hidden;
+.kit-tip{position:fixed;left:0;top:0;z-index:210;pointer-events:none;box-sizing:border-box;width:max-content;max-width:260px;padding:5px 8px;overflow:hidden;
 border:1px solid var(--kit-border-2,#444);border-radius:7px;background:var(--kit-surface,#222);box-shadow:var(--kit-shadow,0 8px 24px rgba(0,0,0,.25));
 color:var(--kit-ink,#eee);font:500 11.5px/1.35 var(--kit-sans,system-ui);opacity:0;transform-origin:50% 100%;will-change:transform,opacity}
 .kit-tip.below{transform-origin:50% 0}

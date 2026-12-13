@@ -96,6 +96,11 @@ Fait le 2026-12-09 (dans 0.7.0 local) : `Window` ; Exporter de SlatShape dessus 
   raccourcis est fournie par l'outil.
 - Fenêtre Pro commune (coquille de GateModal / OfferModal / ProModal ; textes, prix et liens en props) + `LockVeil`.
 
+### Découpe commune (kit 0.11, publié le 2026-12-13)
+Matières, panneaux imbriqués, stock, simulation : briques tirées de SlatShape, adoptées par Blondel. **Reste :
+SlatShape doit passer dessus** (`MaterialPanel`, `SheetsView`, `StockPanel`, `GcodeSim`, `engine/materials.js`, photos
+de `static/materials`) et perdre ses copies ; il y gagne deux corrections (vitesses de la simulation, cadrage).
+
 ### K3 - Coquille de l'éditeur (kit 0.10)
 `Eye`, `FpsMeter`, `Tour` (une seule version pour quatre outils), barre d'état (FPS, chargements), panneau de droite
 redimensionnable (`Split`), dock d'onglets de vue en bas au centre. Blondel : c'est la V1 de son roadbook.

@@ -59,7 +59,12 @@ export function normStock(list) {
 		if (!(w >= 50 && w <= 10000 && h >= 50 && h <= 10000 && n >= 0 && n <= 999)) continue;
 		const t = Number(e.t) > 0 && Number(e.t) <= 200 ? Math.round(Number(e.t) * 100) / 100 : 0;
 		const mat = typeof e.mat === 'string' && e.mat.length <= 32 ? e.mat : '';
-		out.push({ w, h, n, mat, t, ...(typeof e.note === 'string' && e.note ? { note: e.note.slice(0, 40) } : {}) });
+		// `note` : d'où vient la plaque (« chute de … ») ; `src` : id du projet qui l'a laissée (ce projet-là ne la
+		// réutilise pas) ; `use` : 'first' = remplie AVANT les autres, 'off' = mise de côté, absent = auto ;
+		// `at` : date d'entrée dans le stock (ms). Repris de SlatShape le 2026-12-13.
+		const use = e.use === 'first' || e.use === 'off' ? e.use : null;
+		const at = Number.isFinite(Number(e.at)) && Number(e.at) > 0 ? Math.round(Number(e.at)) : 0;
+		out.push({ w, h, n, mat, t, ...(typeof e.note === 'string' && e.note ? { note: e.note.slice(0, 60) } : {}), ...(typeof e.src === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(e.src) ? { src: e.src } : {}), ...(use ? { use } : {}), ...(at ? { at } : {}) });
 		if (out.length >= 60) break;
 	}
 	return out;
@@ -744,10 +749,10 @@ function stockSpecs(s0) {
 	const specs = [];
 	s0.stock.forEach((e, i) => {
 		const v = normStock([e])[0];
-		if (v) for (let k = 0; k < v.n; k++) specs.push(specOf(v.w, v.h, s0, i));
+		if (v && v.use !== 'off') for (let k = 0; k < v.n; k++) specs.push({ ...specOf(v.w, v.h, s0, i), first: v.use === 'first' });
 	});
-	// les plus petites d'abord : on vide les chutes
-	return specs.sort((a, b) => a.long * a.short - b.long * b.short);
+	// celles qu'on IMPOSE d'abord, puis les plus petites : on vide les chutes
+	return specs.sort((a, b) => b.first - a.first || a.long * a.short - b.long * b.short);
 }
 
 /**

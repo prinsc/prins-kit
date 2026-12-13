@@ -2,7 +2,7 @@
 // DXF et G-code. Pièces synthétiques : les outils testent leurs propres pièces chez eux.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nest, nestGroups, applyMatrix, skipTest } from './nesting.js';
+import { nest, nestGroups, normStock, applyMatrix, skipTest } from './nesting.js';
 import { offsetPolygon, distToPolygon } from './offset.js';
 import { signedArea, dogbone, bbox } from './geometry.js';
 import { sheetDXF, sheetSVG, partDXF, pocketLayer, drillLayer } from './dxf.js';
@@ -176,4 +176,15 @@ test('plaques en stock d’abord, chutes réutilisables (portés de SlatShape le
 	const g = { cols: 4, rows: 3, occ: [new Uint8Array([0, 0, 1, 0]), new Uint8Array([0, 0, 1, 0]), new Uint8Array([0, 0, 0, 0])] };
 	assert.equal(largestFree(g).area, 6);
 	assert.equal(typeof offcutOf, 'function');
+});
+
+test('stock : une chute « en priorité » passe avant les plus petites, une chute « de côté » ne sert jamais', () => {
+	const parts = [part('A', 300, 200)];
+	const small = { w: 400, h: 300, n: 1 };
+	const big = { w: 900, h: 600, n: 1 };
+	assert.equal(nest(parts, { width: 2440, height: 1220, stock: [big, small] }).sheets[0].stock, 1);
+	assert.equal(nest(parts, { width: 2440, height: 1220, stock: [{ ...big, use: 'first' }, small] }).sheets[0].stock, 0);
+	assert.equal(nest(parts, { width: 2440, height: 1220, stock: [big, { ...small, use: 'off' }] }).sheets[0].stock, 0);
+	const [v] = normStock([{ ...big, note: 'x'.repeat(80), src: 'abc-1', use: 'pouf', at: 12.4 }]);
+	assert.deepEqual([v.note.length, v.src, v.use, v.at], [60, 'abc-1', undefined, 12]);
 });

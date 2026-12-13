@@ -1,0 +1,21 @@
+Photos des matières (écran Matières)
+
+Images générées par IA (Magnific, modèle « auto », offre gratuite) le 2026-11-25 avec le prompt du README,
+détourées (Magnific « remove background » : noyer ; Vision de macOS : les autres),
+rognées et centrées par scripts/materials/pack.mjs.
+
+agglo, bambou, corten, cp-okoume, cp-pin, inox, laiton, noyer, osb
+
+Série du 2026-11-26 (même chaîne, détourage Vision de macOS ; pc, pehd, pmma, pvc, solid générés sur fond gris puis
+retouchés par scripts/materials/fix.mjs) :
+acier, acm, alu, cp-fr, cp-marine, cp-peuplier, fibrociment, frene, galva, hpl, hpl-fr, pc, pehd, pin,
+pmma, pvc, solid
+
+Série du 2026-11-27 (même chaîne, détourage Vision de macOS), générée AVEC une image de référence (forme et tranche
+homogène fabriquées par scripts/materials/mdf.mjs à partir de pehd.webp ; frene.webp pour le hêtre) :
+mdf, mdf-mr, mdf-fr, mdf-color, mdf-light, mdf-mela, hetre
+
+Série du 2026-11-29 (même chaîne, détourage Vision de macOS), générée AVEC une image de référence (l'original Magnific
+d'une autre matière, pour le cadrage et l'épaisseur) : chene (réf. noyer), cp-bouleau (réf. cp-fr), cuivre (réf.
+laiton), liege (réf. mdf), feutre (réf. fibrociment), 3plis (réf. pin + un premier essai 3 plis pour la tranche) :
+3plis, chene, cp-bouleau, cuivre, feutre, liege

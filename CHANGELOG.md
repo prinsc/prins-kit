@@ -4,6 +4,37 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.11.0] - 2026-12-13
+
+Demande : « sur SlatShape on a tout un truc concernant la découpe, on peut simuler la découpe… ici on n'a pas ça »
+(Blondel). Tout vient de SlatShape, textes en props (`t(clé, variables)`, `num(valeur, décimales)`), jetons `--kit-*`.
+
+### Ajouté
+- `@prinsc/prins-kit/cnc/materials` (JS pur) : la table des matières (familles, densité, feu, épaisseurs vendues et prix
+  au m², formats, avance, procédés) et ses calculs (`materialById`, `pricePerM2`, `kgPerM2`, `thicknessesOf`,
+  `nearestThickness`, `fireClass`, `canCut`, `bestProcess`, `cutSpeed`, `isMetal`). Douglas ajouté (prix ESTIMÉS, pas
+  encore de photo).
+- `MaterialPicker` : écran « Matières » (familles, recherche, filtres, photos, fiche avec épaisseurs, formats, découpe).
+  Clés `mp.*`, `mat.<id>`, `matd.<id>`, `fam.<famille>`, `proc.<procédé>(.tip)`, `mach.speed`. À l'ouverture, la grille
+  montre la matière en place.
+- `MaterialButton` : le bouton qui l'ouvre (pastille, nom, mesure) ; « comme la matière de référence » = nom estompé.
+- `NestSheets` : panneaux imbriqués (pièces, poches, chutes, stock, sélection, panneaux par ligne). Clés `sh.*`,
+  `oc.label`. `len(mm, dernière)` : cotes dans l'unité de l'outil.
+- `StockPanel` : panneaux en stock et chutes (auto, en priorité, de côté). Clés `stk.*`.
+- `@prinsc/prins-kit/sim` : `GcodeSim`, simulation d'usinage (three.js, dépendance facultative). Clés `sim.*`.
+- `swatch`, `swatchTones` (aussi `@prinsc/prins-kit/swatches`, sans Svelte), `materialPhoto`.
+- `normStock` : `src` (projet qui a laissé la chute), `use` (`first` / `off`), `at` (date).
+
+### Corrigé (bugs encore présents dans SlatShape)
+- Simulation : les vitesses ×1 à ×200 ne changeaient RIEN (l'effet lisait `speed` derrière un `if (sim)` encore nul :
+  jamais abonné) ; même chose pour le thème. ×50 d'office.
+- Simulation : la plaque tient entière dans l'image quels que soient son format et la fenêtre (3 m : elle débordait).
+- Infobulle au-dessus des fenêtres (`z-index` 210).
+
+### À savoir
+- Photos : un `import` par image, jamais `import.meta.glob` (Vite saute `node_modules` et, en dev, résout le motif
+  depuis `.vite/deps` : aucune photo, sans erreur).
+
 ## [0.10.0] - 2026-12-12
 
 ### Ajouté

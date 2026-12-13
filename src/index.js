@@ -35,3 +35,11 @@ export { default as SlotText } from './ui/SlotText.svelte';
 export { default as ProMark } from './ui/ProMark.svelte';
 export { default as TipNote } from './ui/TipNote.svelte';
 export { default as DesktopOnly } from './ui/DesktopOnly.svelte';
+// kit 0.11.0 : découpe (SlatShape → kit) : écran Matières et son bouton, pastilles et photos des matières, plaques
+// imbriquées. Le simulateur d'usinage a sa propre entrée (`@prinsc/prins-kit/sim`, il demande `three`).
+export { default as MaterialPicker } from './ui/MaterialPicker.svelte';
+export { default as MaterialButton } from './ui/MaterialButton.svelte';
+export { default as NestSheets } from './ui/NestSheets.svelte';
+export { default as StockPanel } from './ui/StockPanel.svelte';
+export { swatch, swatchTones } from './ui/swatches.js';
+export { materialPhoto } from './ui/materialPhotos.js';

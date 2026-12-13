@@ -28,6 +28,10 @@ Design d'ensemble : `eleazar-portfolio-v2/docs/superpowers/specs/2026-10-18-outi
 | `NumField` | champ numérique gratté ; `format` / `parse` (unités de l'outil), `def` (↺), `min`/`max` = plage conseillée, `hardMin`/`hardMax`, `texts`, snippets `help` / `eye` |
 | `Help`, `Split`, `LoadBar` | bulle « ? » (`title`, `body`, `aria`), deux panneaux redimensionnables (`storageKey`, `labels`), barre de chargement |
 | `@prinsc/prins-kit/cnc` (+ `/cnc/geometry`, `/offset`, `/nesting`, `/dxf`, `/gcode`, `/cam`, `/gcode-parse`) | fabrication numérique (code de SlatShape) : imbrication (fil du bois `turn`, miroir `flip`, stock, chutes), DXF R12 / SVG (poches `POCHE_<p>`, perçages borgnes), G-code Mach3 (poches, perçages borgnes), relecture. JS pur |
+| `@prinsc/prins-kit/cnc/materials` | table des matières (densité, feu, prix au m², épaisseurs et formats vendus, avance, procédés), JS pur ; prix = ordres de grandeur TVAC |
+| `MaterialPicker`, `MaterialButton`, `materialPhoto`, `swatch`, `swatchTones` (aussi `/swatches`) | écran « Matières » et son bouton, photos, pastilles |
+| `NestSheets`, `StockPanel` | panneaux imbriqués (sélection, chutes, stock), panneaux en stock |
+| `@prinsc/prins-kit/sim` | `GcodeSim` : simulation d'usinage (demande `three`), nourrie par le G-code réel |
 | `SupportCard` + `KOFI_URL`, `KOFI_BLUE` | encart Ko-fi (`ko-fi.com/eleazar_k`), assets officiels Ko-fi (AVIF) dans `src/assets/` |
 | `KofiCup` | tasse officielle Ko-fi (`size`, `alt`), pour le bouton de soutien des barres d'outils |
 | `ToolSwitcher` + `TOOLS`, `toolHref`, `pick`, `toolById` | menu « Outils kltk », registre des outils |
