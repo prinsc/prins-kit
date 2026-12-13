@@ -30,8 +30,8 @@ Demande d'Eléazar (2026-12-09) :
 ## Les consommateurs
 | Outil | Kit | Langues | État |
 |---|---|---|---|
-| SlatShape (`../slatshape`) | 0.12.0 | fr en nl es ru sw | référence ; ses copies sont déjà supprimées (Check, Switch, Seg, LoadBar, Select, SlotNumber) |
-| Blondel (`../blondel`) | 0.12.0 | fr nl en de es it pt(-BR) | étapes, infobulle, Menu, LangMenu, Modal (fenêtre Pro) |
+| SlatShape (`../slatshape`) | 0.13.0 | fr en nl es ru sw | référence ; ses copies sont déjà supprimées (Check, Switch, Seg, LoadBar, Select, SlotNumber) |
+| Blondel (`../blondel`) | 0.13.0 | fr nl en de es it pt(-BR) | étapes, infobulle, Menu, LangMenu, Modal (fenêtre Pro) |
 | gen-schema (`../gen-schema`) | 0.7.0 local | fr nl en | infobulle, Menu, LangMenu, Modal, Select |
 | Origami (`../origami`, ex-FacetShape) | **0.5.0** | fr en | **copies** de SlatShape (TopBar, Section, NumField, Seg, Select, Switch, Check, Help, Split, FpsMeter, LoadBar, HistoryMenu, SettingsModal, Flag, Eye, tooltip, motion) ; absent du registre `TOOLS` |
 
@@ -53,6 +53,7 @@ Légende : ✅ dans le kit · 🟡 encore dans SlatShape (à déplacer) · ✗ l
 | `FpsMeter` | ✗ | 🟡 | ✗ | ✗ | 📋 |
 | `LockVeil` (écran Pro flouté) | ✅ | kit | kit | ✗ | ✗ |
 | Découpe : `MaterialPicker`, `MaterialButton`, `NestSheets`, `StockPanel`, `GcodeSim`, `PlayBar`, `ToolRow`, `PartsApart`, `PriceTable` | ✅ | kit | kit | ✗ | 📋 SheetsView (sa vue reste à lui) |
+| `ViewDock` (barre des vues + boutons des panneaux), `PanelEdge` (bord de panneau) | ✅ | kit | kit | ✗ | 📋 |
 | `Tour` (tutoriel par étapes) | ✗ | 🟡 (repris de gen-schema) | copie | copie | TutorialPanel |
 | `TopBar` (logo, contexte, actions, langue, Ko-fi, outils, thème, compte) | ✗ | 🟡 | TopBar maison | barres maison | 📋 |
 | `DesktopOnly`, `ProMark`, `TipNote` | ✅ | kit | DesktopOnly | ✗ | ✗ |

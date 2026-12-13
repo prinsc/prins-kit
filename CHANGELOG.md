@@ -4,6 +4,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.13.0] - 2026-12-13
+
+Demande : « comme dans SlatShape, des boutons à droite et à gauche dans le menu du bas pour afficher ou cacher les
+menus de gauche ou de droite ; dans le kit, car ce sera pareil dans tous nos logiciels ».
+
+### Ajouté
+- `ViewDock` : barre des vues d'un éditeur (onglets, pièce choisie et son œil), avec de part et d'autre un bouton qui
+  affiche ou cache le panneau de gauche et celui de droite (`bind:left`, `bind:right`). `reserve` : place gardée à
+  droite, la barre reste centrée tant qu'elle peut ; vue étroite : les icônes seules. `mark(v)` : marque Pro.
+- `PanelEdge` : bord d'un panneau de côté (`side`) : glisser, replier, double-clic, flèches au clavier. Il remplace la
+  copie de Blondel (à gauche) et les deux de SlatShape, qui n'avaient ni clavier ni largeur retenue au repli.
+
 ## [0.12.0] - 2026-12-13
 
 Demande : « on ne doit pas avoir deux fois le même code, tout doit être sur prins-kit, des briques communes au maximum ».

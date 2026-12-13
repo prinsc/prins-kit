@@ -49,3 +49,6 @@ export { default as ToolRow } from './ui/ToolRow.svelte';
 export { default as PartsApart } from './ui/PartsApart.svelte';
 export { default as PriceTable } from './ui/PriceTable.svelte';
 export { default as LockVeil } from './ui/LockVeil.svelte';
+// kit 0.13.0 : le cadre d'un éditeur : barre des vues (en bas) et bords des panneaux de côté
+export { default as ViewDock } from './ui/ViewDock.svelte';
+export { default as PanelEdge } from './ui/PanelEdge.svelte';
