@@ -6,7 +6,8 @@
 	//
 	// Le composant ne garde rien : `list` (lignes de `normStock`) et `onchange(list)`. L'outil dit ce que le projet en
 	// fait : `usedOf(ligne, i)` → { n, sheets: [1, 3], mine } (`mine` : chute laissée par CE projet, jamais resservie).
-	//  - `useStock` (bindable) : le projet se sert du stock ; `where` : où le stock est gardé (texte) ;
+	//  - `useStock` (bindable) : le projet se sert du stock ; `where` : où le stock est gardé (texte), ou snippet `status`
+	//    (état de l'enregistrement dans le compte) ; `texts` / `locale` : infobulles et nombres des champs (`NumField`) ;
 	//  - `materials` : ids proposés ; `mat` : matière d'une nouvelle ligne ; `colorOf(i)` : couleur de la ligne ;
 	//  - textes : `t` / `num` de l'outil, clés `stk.*`, `mat.*`, `mp.close`.
 	import { X, Plus, Copy, Trash2, Layers } from 'lucide-svelte';
@@ -18,6 +19,7 @@
 	import { pop, veil, motionMs } from './motion.js';
 	import { swatch } from './swatches.js';
 	import { MATERIALS, materialById } from '../cnc/materials.js';
+	import { patchLine } from '../cnc/stock.js';
 
 	let {
 		open = $bindable(false),
@@ -26,6 +28,8 @@
 		materials = null,
 		mat = '',
 		where = '',
+		status,
+		texts = {},
 		locale = 'fr-BE',
 		usedOf = () => ({ n: 0, sheets: [], mine: false }),
 		colorOf = () => 'var(--kit-accent)',
@@ -60,20 +64,13 @@
 	// formats vendus dans cette matière, un clic les prend
 	const presets = $derived(sel ? materialById(sel.mat || mat || 'mdf').sheets.map((f) => f.split('x').map(Number)) : []);
 
-	function edit(patch) {
-		onchange(
-			list.map((e, i) => {
-				if (i !== selI) return e;
-				const o = { ...e, ...patch };
-				if (!o.use) delete o.use;
-				return o;
-			})
-		);
-	}
+	const edit = (patch) => onchange(patchLine(list, selI, patch));
+	// le rang est lu AVANT `onchange` : `list` est déjà la nouvelle liste juste après
 	function add() {
+		const i = list.length;
 		onchange([...list, { w: 1220, h: 600, n: 1, mat, t: 0, at: Date.now() }]);
 		filter = 'all';
-		selI = list.length;
+		selI = i;
 	}
 	function dup(i) {
 		const { src: _s, note: _n, ...e } = list[i];
@@ -81,8 +78,9 @@
 		selI = i + 1;
 	}
 	function del(i) {
+		const last = list.length - 2;
 		onchange(list.filter((_, k) => k !== i));
-		selI = Math.max(0, Math.min(selI, list.length - 2));
+		selI = Math.max(0, Math.min(i, last));
 	}
 	const fmt = (e) => `${num(e.w)} × ${num(e.h)}`;
 </script>
@@ -99,7 +97,7 @@
 					<h2 id="stk-t">{t('stk.title')}</h2>
 					<p>{t('stk.sum', { n: total, l: list.length, a: num(area, 1) })}</p>
 				</div>
-				{#if where}<span class="where">{where}</span>{/if}
+				{#if status}{@render status()}{:else if where}<span class="where">{where}</span>{/if}
 				<div class="use"><Switch label={t('stk.use')} bind:checked={useStock} /></div>
 				<button type="button" class="x" aria-label={t('mp.close')} onclick={() => (open = false)}><X size={15} /></button>
 			</header>
@@ -173,10 +171,10 @@
 							<p class="uh">{t(`stk.use.${sel.use ?? 'auto'}.h`)}</p>
 							{#if sel.use === 'first' && !u.n && !u.mine && useStock}<p class="uh warn">{t('stk.use.firstNone')}</p>{/if}
 						</div>
-						<NumField label={t('stk.wL')} value={sel.w} suffix="mm" min={100} max={3660} hardMin={50} hardMax={10000} step={10} onchange={(v) => edit({ w: v })} />
-						<NumField label={t('stk.hL')} value={sel.h} suffix="mm" min={100} max={2070} hardMin={50} hardMax={10000} step={10} onchange={(v) => edit({ h: v })} />
-						<NumField label={t('stk.qtyL')} value={sel.n} min={1} max={20} hardMin={0} hardMax={999} step={1} onchange={(v) => edit({ n: v })} />
-						<NumField label={t('stk.tL')} hint={t('stk.t.hint')} value={sel.t} suffix="mm" min={0} max={40} hardMin={0} hardMax={200} step={1} decimals={1} format={(v) => num(v, Number.isInteger(v) ? 0 : 1)} onchange={(v) => edit({ t: v })} />
+						<NumField {locale} {texts} label={t('stk.wL')} value={sel.w} suffix="mm" min={100} max={3660} hardMin={50} hardMax={10000} step={10} onchange={(v) => edit({ w: v })} />
+						<NumField {locale} {texts} label={t('stk.hL')} value={sel.h} suffix="mm" min={100} max={2070} hardMin={50} hardMax={10000} step={10} onchange={(v) => edit({ h: v })} />
+						<NumField {locale} {texts} label={t('stk.qtyL')} value={sel.n} min={1} max={20} hardMin={0} hardMax={999} step={1} onchange={(v) => edit({ n: v })} />
+						<NumField {locale} {texts} label={t('stk.tL')} hint={t('stk.t.hint')} value={sel.t} suffix="mm" min={0} max={40} hardMin={0} hardMax={200} step={1} decimals={1} format={(v) => num(v, Number.isInteger(v) ? 0 : 1)} onchange={(v) => edit({ t: v })} />
 						<div class="row"><span class="lbl">{t('stk.mat')}</span><Select value={sel.mat} options={matOptions} label={t('stk.mat')} onchange={(v) => edit({ mat: v })} /></div>
 						<p class="lbl2"><Layers size={11} /> {t('stk.formats')}</p>
 						<div class="chips">

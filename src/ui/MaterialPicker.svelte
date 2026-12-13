@@ -442,8 +442,8 @@
 		gap: 3px;
 		padding: 2px 6px;
 		border-radius: 9px;
-		background: var(--kit-hot, var(--kit-accent));
-		color: var(--kit-hot-ink, #0b1f16);
+		background: var(--kit-accent);
+		color: var(--kit-accent-ink, #0b1f16);
 		font: 600 10.5px var(--kit-sans);
 	}
 	.nm {

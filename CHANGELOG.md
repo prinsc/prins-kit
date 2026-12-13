@@ -4,6 +4,35 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.12.0] - 2026-12-13
+
+Demande : « on ne doit pas avoir deux fois le même code, tout doit être sur prins-kit, des briques communes au maximum ».
+SlatShape passe sur les briques de découpe de la 0.11.0 et perd ses copies ; ce que la vue « Plaques » et l'onglet
+« Coût » avaient encore en double (SlatShape et Blondel) arrive ici.
+
+### Ajouté
+- `PlayBar` : bandeau d'appel (« Simuler la découpe ») ; snippet `mark` pour la marque Pro.
+- `ToolRow` : rangée de petits boutons au-dessus d'une vue (`button.on`, `.hint`, `.ok`).
+- `PartsApart` : pièces « à faire à part » (pastilles à choisir, flèche pour remettre, ou simple texte).
+- `PriceTable` : tableau des prix d'achat au m², modifiable. Clés `co.prices`, `co.prices.p`, `co.prices.reset`,
+  `co.allMats`, `co.lessMats`, `mat.<id>`.
+- `LockVeil` : phrase et bouton par-dessus un écran Pro flouté.
+- `@prinsc/prins-kit/cnc/stock` (JS pur) : lignes du stock (`addLines`, `patchLine`, `sameLine`, `stockColor`).
+- `setSkip` (`cnc/nesting`) : retirer des pièces des plaques ou les y remettre, une par une ou par famille.
+- `@prinsc/prins-kit/scroll` : `reveal`, `revealAll`, `scrub` et `live` sans tirer les composants.
+- `@prinsc/prins-kit/testing` : `textKeys('NestSheets', …)`, les clés de texte que demande un écran du kit, pour que
+  chaque outil TESTE qu'elles existent chez lui (une clé absente s'affiche telle quelle à l'écran).
+- `NestSheets` : `chosen` (mot sur la plaque montrée), `hotOffcut`, `labelMin`, `onstock` (l'étiquette « du stock »
+  devient un bouton), contenu entre le zoom et les plaques (`children`), `show(i)` ; plaque du stock teintée et
+  bordée de sa couleur ; contours intérieurs en magenta, comme leur couche DXF.
+- `StockPanel` : snippet `status` (état de l'enregistrement dans le compte), `texts` et `locale` pour ses champs.
+
+### Corrigé
+- `StockPanel` : une plaque ajoutée n'était pas choisie (fiche vide), et supprimer l'avant-dernière choisissait mal :
+  le rang était lu après la mise à jour de la liste.
+- `MaterialPicker` : l'étiquette « choisie » suit l'encre de l'accent (illisible sur un accent foncé, thème clair de
+  SlatShape).
+
 ## [0.11.0] - 2026-12-13
 
 Demande : « sur SlatShape on a tout un truc concernant la découpe, on peut simuler la découpe… ici on n'a pas ça »
@@ -25,7 +54,7 @@ Demande : « sur SlatShape on a tout un truc concernant la découpe, on peut sim
 - `swatch`, `swatchTones` (aussi `@prinsc/prins-kit/swatches`, sans Svelte), `materialPhoto`.
 - `normStock` : `src` (projet qui a laissé la chute), `use` (`first` / `off`), `at` (date).
 
-### Corrigé (bugs encore présents dans SlatShape)
+### Corrigé (bugs présents dans SlatShape jusqu'à son passage à la 0.12.0)
 - Simulation : les vitesses ×1 à ×200 ne changeaient RIEN (l'effet lisait `speed` derrière un `if (sim)` encore nul :
   jamais abonné) ; même chose pour le thème. ×50 d'office.
 - Simulation : la plaque tient entière dans l'image quels que soient son format et la fenêtre (3 m : elle débordait).

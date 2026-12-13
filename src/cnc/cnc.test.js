@@ -2,7 +2,7 @@
 // DXF et G-code. Pièces synthétiques : les outils testent leurs propres pièces chez eux.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nest, nestGroups, normStock, applyMatrix, skipTest } from './nesting.js';
+import { nest, nestGroups, normStock, applyMatrix, skipTest, setSkip } from './nesting.js';
 import { offsetPolygon, distToPolygon } from './offset.js';
 import { signedArea, dogbone, bbox } from './geometry.js';
 import { sheetDXF, sheetSVG, partDXF, pocketLayer, drillLayer } from './dxf.js';
@@ -187,4 +187,46 @@ test('stock : une chute « en priorité » passe avant les plus petites, une chu
 	assert.equal(nest(parts, { width: 2440, height: 1220, stock: [big, { ...small, use: 'off' }] }).sheets[0].stock, 0);
 	const [v] = normStock([{ ...big, note: 'x'.repeat(80), src: 'abc-1', use: 'pouf', at: 12.4 }]);
 	assert.deepEqual([v.note.length, v.src, v.use, v.at], [60, 'abc-1', undefined, 12]);
+});
+
+test('lignes du stock : ajout regroupé, ligne retrouvée, modification, couleur', async () => {
+	const { addLines, sameLine, patchLine, stockColor, STOCK_COLORS } = await import('./stock.js');
+	const a = { w: 800, h: 400, n: 1, mat: 'mdf', t: 18, src: 'p1', note: 'chute de A' };
+	let list = addLines([], [a], 1000);
+	assert.equal(list[0].at, 1000);
+	list = addLines(list, [a, { w: 800, h: 400, n: 1, mat: 'mdf', t: 18 }], 2000);
+	assert.deepEqual(list.map((e) => e.n), [2, 1], "même chute : quantité ; sans origine : une autre ligne");
+	assert.ok(sameLine(list[0], a) && !sameLine(list[1], a));
+	assert.ok(sameLine({ ...a, src: undefined, note: undefined }, { ...a, src: '', note: '' }));
+	const first = patchLine(list, 0, { use: 'first' });
+	assert.equal(first[0].use, 'first');
+	assert.equal(list[0].use, undefined, 'la liste reçue ne bouge pas');
+	assert.ok(!('use' in patchLine(first, 0, { use: 'auto' })[0]));
+	assert.equal(addLines([{ ...a, n: 999 }], [a])[0].n, 999);
+	assert.equal(stockColor(STOCK_COLORS.length), STOCK_COLORS[0]);
+	assert.equal(stockColor(-1), STOCK_COLORS.at(-1));
+});
+
+test('décalage : carré, coins arrondis à la distance exacte', () => {
+	const sq = [
+		[0, 0],
+		[100, 0],
+		[100, 100],
+		[0, 100]
+	];
+	const o = offsetPolygon(sq, 3);
+	for (const p of o) assert.ok(Math.abs(distToPolygon(p, sq) - 3) < 0.01);
+	const exact = 106 * 106 - (4 - Math.PI) * 9;
+	assert.ok(Math.abs(signedArea(o) - exact) < 2);
+	assert.ok(Math.abs(signedArea(offsetPolygon(sq, -3)) - 94 * 94) < 1e-6);
+});
+
+test('pièces retirées : en remettre une seule d’une famille retirée d’un bloc', () => {
+	const parts = [...'123'].map((i) => ({ id: `C${i}`, kind: 'cale' })).concat({ id: 'L1', kind: 'slat' });
+	const all = setSkip([], ['kind:cale', 'L1', 'L1'], true);
+	assert.deepEqual(all, ['kind:cale', 'L1']);
+	assert.deepEqual(setSkip(all, ['L1'], false, parts), ['kind:cale'], 'les cales restent une famille');
+	assert.deepEqual(setSkip(all, ['C2'], false, parts).sort(), ['C1', 'C3', 'L1']);
+	assert.deepEqual(setSkip(all, null, false), []);
+	assert.deepEqual(all, ['kind:cale', 'L1'], 'la liste reçue ne bouge pas');
 });

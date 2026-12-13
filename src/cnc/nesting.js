@@ -888,3 +888,23 @@ export function skipTest(skip) {
 	}
 	return (p) => ids.has(p.id) || kinds.has(p.kind);
 }
+
+/**
+ * Retire des pièces des plaques, ou les y remet (`ids` null et `on` faux = tout remettre). Remettre UNE pièce d'une
+ * famille retirée d'un bloc (`kind:cale`) : la famille devient la liste des autres. `parts` : les pièces du projet (au
+ * moins celles qui sont retirées), `{ id, kind }`. Rend la nouvelle liste.
+ */
+export function setSkip(skip, ids, on, parts = []) {
+	if (ids == null) return on ? [...skip] : [];
+	const cur = new Set(skip);
+	for (const id of ids) {
+		if (on) {
+			cur.add(id);
+			continue;
+		}
+		cur.delete(id);
+		const part = parts.find((p) => p.id === id);
+		if (part && cur.delete(`kind:${part.kind}`)) for (const p of parts) if (p.kind === part.kind && p.id !== id) cur.add(p.id);
+	}
+	return [...cur];
+}

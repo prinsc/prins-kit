@@ -12,3 +12,4 @@ export * from './dxf.js';
 export * from './gcode.js';
 export * from './gcode-parse.js';
 export * from './materials.js';
+export * from './stock.js';

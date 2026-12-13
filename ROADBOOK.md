@@ -30,8 +30,8 @@ Demande d'Eléazar (2026-12-09) :
 ## Les consommateurs
 | Outil | Kit | Langues | État |
 |---|---|---|---|
-| SlatShape (`../slatshape`) | 0.7.0 local | fr en nl es ru sw | référence ; ses copies sont déjà supprimées (Check, Switch, Seg, LoadBar, Select, SlotNumber) |
-| Blondel (`../blondel`) | 0.7.0 local | fr nl en de es it pt(-BR) | étapes, infobulle, Menu, LangMenu, Modal (fenêtre Pro) |
+| SlatShape (`../slatshape`) | 0.12.0 | fr en nl es ru sw | référence ; ses copies sont déjà supprimées (Check, Switch, Seg, LoadBar, Select, SlotNumber) |
+| Blondel (`../blondel`) | 0.12.0 | fr nl en de es it pt(-BR) | étapes, infobulle, Menu, LangMenu, Modal (fenêtre Pro) |
 | gen-schema (`../gen-schema`) | 0.7.0 local | fr nl en | infobulle, Menu, LangMenu, Modal, Select |
 | Origami (`../origami`, ex-FacetShape) | **0.5.0** | fr en | **copies** de SlatShape (TopBar, Section, NumField, Seg, Select, Switch, Check, Help, Split, FpsMeter, LoadBar, HistoryMenu, SettingsModal, Flag, Eye, tooltip, motion) ; absent du registre `TOOLS` |
 
@@ -51,7 +51,8 @@ Légende : ✅ dans le kit · 🟡 encore dans SlatShape (à déplacer) · ✗ l
 | `Section`, `NumField`, `Seg`, `Switch`, `Check`, `Select`, `Help`, `Split`, `LoadBar`, `SlotNumber`, `SlotText` | ✅ | kit | kit (Section, NumField, Help) | Select | 📋 |
 | `Eye` (voir dans la 3D) | ✗ | 🟡 | ✗ | ✗ | 📋 |
 | `FpsMeter` | ✗ | 🟡 | ✗ | ✗ | 📋 |
-| `LockVeil` (écran Pro flouté) | ✗ | 🟡 | ✗ (aperçu grisé maison) | ✗ | ✗ |
+| `LockVeil` (écran Pro flouté) | ✅ | kit | kit | ✗ | ✗ |
+| Découpe : `MaterialPicker`, `MaterialButton`, `NestSheets`, `StockPanel`, `GcodeSim`, `PlayBar`, `ToolRow`, `PartsApart`, `PriceTable` | ✅ | kit | kit | ✗ | 📋 SheetsView (sa vue reste à lui) |
 | `Tour` (tutoriel par étapes) | ✗ | 🟡 (repris de gen-schema) | copie | copie | TutorialPanel |
 | `TopBar` (logo, contexte, actions, langue, Ko-fi, outils, thème, compte) | ✗ | 🟡 | TopBar maison | barres maison | 📋 |
 | `DesktopOnly`, `ProMark`, `TipNote` | ✅ | kit | DesktopOnly | ✗ | ✗ |
@@ -94,12 +95,13 @@ Fait le 2026-12-09 (dans 0.7.0 local) : `Window` ; Exporter de SlatShape dessus 
 - **gen-schema** : SettingsPanel, KeybindsPanel et les fenêtres Feedback / Lead passent sur `Modal` / `Window`.
 - **`SettingsModal`** commune : interface (un seul menu ouvert, animations) et raccourcis modifiables. La liste des
   raccourcis est fournie par l'outil.
-- Fenêtre Pro commune (coquille de GateModal / OfferModal / ProModal ; textes, prix et liens en props) + `LockVeil`.
+- Fenêtre Pro commune (coquille de GateModal / OfferModal / ProModal ; textes, prix et liens en props).
 
-### Découpe commune (kit 0.11, publié le 2026-12-13)
-Matières, panneaux imbriqués, stock, simulation : briques tirées de SlatShape, adoptées par Blondel. **Reste :
-SlatShape doit passer dessus** (`MaterialPanel`, `SheetsView`, `StockPanel`, `GcodeSim`, `engine/materials.js`, photos
-de `static/materials`) et perdre ses copies ; il y gagne deux corrections (vitesses de la simulation, cadrage).
+### Découpe commune (kit 0.11 et 0.12, 2026-12-13) : fait
+Matières (écran, bouton, photos, table), panneaux imbriqués, stock, simulation, prix d'achat, écran Pro flouté : une
+seule version, dans le kit. SlatShape et Blondel dessus, sans copie ; moteur de SlatShape compris (`geometry`,
+`offset`, `nesting`, `dxf`, `gcode`, `cam`, relecture). Vérifié : les fichiers de découpe de SlatShape sont identiques
+au bit près avant et après. Reste local : l'outil « Chutes » de la vue Plaques (SlatShape seul s'en sert).
 
 ### K3 - Coquille de l'éditeur (kit 0.10)
 `Eye`, `FpsMeter`, `Tour` (une seule version pour quatre outils), barre d'état (FPS, chargements), panneau de droite

@@ -30,7 +30,11 @@ Design d'ensemble : `eleazar-portfolio-v2/docs/superpowers/specs/2026-10-18-outi
 | `@prinsc/prins-kit/cnc` (+ `/cnc/geometry`, `/offset`, `/nesting`, `/dxf`, `/gcode`, `/cam`, `/gcode-parse`) | fabrication numérique (code de SlatShape) : imbrication (fil du bois `turn`, miroir `flip`, stock, chutes), DXF R12 / SVG (poches `POCHE_<p>`, perçages borgnes), G-code Mach3 (poches, perçages borgnes), relecture. JS pur |
 | `@prinsc/prins-kit/cnc/materials` | table des matières (densité, feu, prix au m², épaisseurs et formats vendus, avance, procédés), JS pur ; prix = ordres de grandeur TVAC |
 | `MaterialPicker`, `MaterialButton`, `materialPhoto`, `swatch`, `swatchTones` (aussi `/swatches`) | écran « Matières » et son bouton, photos, pastilles |
-| `NestSheets`, `StockPanel` | panneaux imbriqués (sélection, chutes, stock), panneaux en stock |
+| `NestSheets`, `StockPanel`, `PlayBar`, `ToolRow`, `PartsApart` | panneaux imbriqués (sélection, chutes, stock), panneaux en stock, bandeau « Simuler », rangée de boutons, pièces à faire à part |
+| `@prinsc/prins-kit/cnc/stock` | lignes du stock (ajouter, retrouver, modifier, couleur), JS pur ; où il est gardé reste dans l'outil |
+| `PriceTable`, `LockVeil` | prix d'achat au m² modifiables, écran Pro flouté |
+| `reveal`, `revealAll`, `scrub` (aussi `/scroll`) | animations au défilement des pages du site |
+| `@prinsc/prins-kit/testing` | `textKeys('NestSheets', …)` : clés de texte demandées par les écrans du kit. Chaque outil teste qu'il les a |
 | `@prinsc/prins-kit/sim` | `GcodeSim` : simulation d'usinage (demande `three`), nourrie par le G-code réel |
 | `SupportCard` + `KOFI_URL`, `KOFI_BLUE` | encart Ko-fi (`ko-fi.com/eleazar_k`), assets officiels Ko-fi (AVIF) dans `src/assets/` |
 | `KofiCup` | tasse officielle Ko-fi (`size`, `alt`), pour le bouton de soutien des barres d'outils |
@@ -38,6 +42,10 @@ Design d'ensemble : `eleazar-portfolio-v2/docs/superpowers/specs/2026-10-18-outi
 | `BlondelLogo` | logo de Blondel (2026-12-11) : `size` = hauteur du B, `name` = logo entier (nom en `currentColor`, B vert selon le thème), `mono`. Tracés GÉNÉRÉS dans `blondel-brand.js` par `blondel/docs/logo/kit/build.py` (aussi exportés : `BLONDEL_SYMBOL`, `BLONDEL_WORD`, `BLONDEL_METRICS`, `BLONDEL_COLORS`) : ne jamais les retoucher à la main |
 | `@prinsc/prins-kit/server` | `createLeadHandler`, `createFeedbackHandler` (relais vers admin.kltk.be) |
 | `@prinsc/prins-kit/auth` | comptes par le studio : `createViewerHandle` (`locals.supabase` + `locals.viewer`), `createLoginHandler` (`/auth/login`, pose le `state`), `createSsoHandler` (`/auth/sso`, exige ce `state`), `createLogoutHandler`, `loginUrl` (→ `/auth/login` de l'outil), `studioUrl` ; `viewerHandle` (viewer nul) pour un outil sans compte. Voir l'en-tête de `src/auth/index.js` |
+
+Photos des matières : `src/assets/materials/<id>.webp` + une ligne dans `src/ui/materialPhotos.js` ; comment les faire :
+`../slatshape/scripts/materials/README.md` (dépôt privé : ce dépôt-ci est PUBLIC, n'y mettre ni notes de compte, ni liens
+personnels). Une matière ou un prix se corrige ICI, jamais dans un outil.
 
 Règles :
 - **Pas d'i18n propre.** Tout texte visible arrive en prop. Seules exceptions : noms/taglines

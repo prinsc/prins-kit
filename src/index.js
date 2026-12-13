@@ -43,3 +43,9 @@ export { default as NestSheets } from './ui/NestSheets.svelte';
 export { default as StockPanel } from './ui/StockPanel.svelte';
 export { swatch, swatchTones } from './ui/swatches.js';
 export { materialPhoto } from './ui/materialPhotos.js';
+// kit 0.12.0 : le reste de la vue « Plaques » et de l'onglet « Coût », écrit deux fois jusque-là
+export { default as PlayBar } from './ui/PlayBar.svelte';
+export { default as ToolRow } from './ui/ToolRow.svelte';
+export { default as PartsApart } from './ui/PartsApart.svelte';
+export { default as PriceTable } from './ui/PriceTable.svelte';
+export { default as LockVeil } from './ui/LockVeil.svelte';

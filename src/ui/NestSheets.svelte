@@ -7,13 +7,17 @@
 	//  - `selection` : ids choisis ; `onpick(id, add)` (id null = rien ; `add` : Maj / Ctrl) ;
 	//  - `toneOf(part)` : couleur d'une pièce (défaut : l'accent), `nameOf(part)` : son repère (défaut : l'id),
 	//    `sheetTone(s, g)` : teinte de la plaque ;
-	//  - `stockTone(s)` : couleur de la plaque prise dans le stock ; `hot` : index de plaques à entourer ;
+	//  - `stockTone(s)` : couleur de la plaque prise dans le stock ; `hot` : index de plaques à entourer ; `hotOffcut` :
+	//    index de la plaque dont la chute est montrée ; `onstock(s)` : clic sur « du stock » (absent = simple étiquette) ;
+	//  - `chosen` : mot affiché sur la plaque de `focus` (« choisie ») ; `show(i)` (bind:this) : amène une plaque à l'écran ;
+	//  - snippet `children` : entre la rangée du zoom et les plaques ;
 	//  - snippet `actions(s, i)` : boutons à droite du titre (simuler, DXF…). Dessous 380 px de large, la carte ne
 	//    garde que les icônes ; dessous 240 px, le schéma seul.
 	//  - textes : `t` / `num` de l'outil (`len` : ses cotes avec leur unité), clés `sh.*`, `oc.label` (celles de SlatShape).
 	import { Minus, Plus } from 'lucide-svelte';
 	import SlotText from './SlotText.svelte';
 	import { tooltip } from '../tooltip.js';
+	import { motionMs } from './motion.js';
 	import { applyMatrix } from '../cnc/nesting.js';
 
 	let {
@@ -22,6 +26,9 @@
 		selection = [],
 		focus = null,
 		hot = [],
+		hotOffcut = null,
+		chosen = '',
+		labelMin = 0,
 		offcuts = false,
 		storageKey = '',
 		heading = () => null,
@@ -34,8 +41,10 @@
 		len = null,
 		onpick = () => {},
 		onoffcut = () => {},
+		onstock = null,
 		actions,
-		tools
+		tools,
+		children
 	} = $props();
 
 	const sel = $derived(new Set(selection));
@@ -83,8 +92,11 @@
 		return () => el.removeEventListener('wheel', onWheel);
 	});
 	// plaque montrée depuis l'outil (liste, chute, simulation)
+	export function show(i, block = 'nearest') {
+		cards[i]?.scrollIntoView({ behavior: motionMs(1) ? 'smooth' : 'auto', block });
+	}
 	$effect(() => {
-		if (focus != null) cards[focus]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		if (focus != null) show(focus);
 	});
 
 	const points = (q, m, H) => q.map((p) => applyMatrix(m, p)).map(([x, y]) => `${x.toFixed(1)},${(H - y).toFixed(1)}`).join(' ');
@@ -105,6 +117,7 @@
 		<span class="zh">{t('sh.zoom.hint')}</span>
 		{@render tools?.()}
 	</div>
+	{@render children?.()}
 	<div class="grid" class:busy bind:this={gridEl} bind:clientWidth={gridW} style:grid-template-columns={perRow === 'auto' ? undefined : `repeat(${perRow}, minmax(0, 1fr))`}>
 		{#each nesting?.sheets ?? [] as s, i (s.index)}
 			{@const g = nesting.groups?.find((x) => x.key === s.group) ?? null}
@@ -113,7 +126,12 @@
 			<figure class="card" class:sel={focus === i} class:has={s.placements.some((pl) => sel.has(pl.part.id))} class:hot={hot.includes(s.index)} style:--c={s.stock != null ? stockTone(s) : null} style:--m={sheetTone(s, g)} bind:this={cards[i]}>
 				<figcaption>
 					<span class="t">P{s.index + 1}</span>
-					{#if s.stock != null}<span class="stock" use:tooltip={t('sh.stock.tip', { w: l(s.width), h: l(s.height, true) })}><span class="sw"></span>{t('sh.stock')}</span>{/if}
+					{#if chosen && focus === i}<span class="chosen">{chosen}</span>{/if}
+					{#if s.stock != null}
+						{@const tipText = t('sh.stock.tip', { w: l(s.width), h: l(s.height, true) })}
+						{#if onstock}<button type="button" class="stock" use:tooltip={tipText} onclick={() => onstock(s)}><span class="sw"></span>{t('sh.stock')}</button>
+						{:else}<span class="stock" use:tooltip={tipText}><span class="sw"></span>{t('sh.stock')}</span>{/if}
+					{/if}
 					<span class="info"><SlotText {t} k="sh.caption" vars={{ n: { roll: String(s.placements.length), n: s.placements.length }, p: { roll: n(s.utilization * 100), n: s.utilization }, c: { roll: n(s.cutLength, 1), n: s.cutLength } }} /></span>
 					<span class="grow"></span>
 					{@render actions?.(s, i, g)}
@@ -122,6 +140,7 @@
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<svg viewBox={`0 0 ${s.width} ${s.height}`} onclick={(e) => !add(e) && onpick(null, false)}>
 					<rect class="sheet" class:stk={s.stock != null} x="0" y="0" width={s.width} height={s.height} />
+					{#if s.stock != null}<rect class="edge" x="0" y="0" width={s.width} height={s.height} />{/if}
 					{#if s.offcut}
 						{@const o = s.offcut}
 						{@const label = t('oc.label', { w: l(o.w), h: l(o.h, true) })}
@@ -130,7 +149,7 @@
 						{@const cx = o.x + o.w / 2}
 						{@const cy = s.height - o.y - o.h / 2}
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-						<g class="off" class:opt={offcuts} onclick={(e) => (e.stopPropagation(), onoffcut(s.index))}>
+						<g class="off" class:opt={offcuts} class:hot={hotOffcut === s.index} onclick={(e) => (e.stopPropagation(), onoffcut(s.index))}>
 							<rect x={o.x} y={s.height - o.y - o.h} width={o.w} height={o.h} />
 							<text x={cx} y={cy} font-size={fs} text-anchor="middle" dominant-baseline="middle" transform={tall ? `rotate(-90 ${cx} ${cy})` : undefined}>{label}</text>
 						</g>
@@ -155,7 +174,7 @@
 						{/each}
 						{#if pl.part.label}
 							{@const c = at(pl.matrix, pl.part.label.x, pl.part.label.y, s.height)}
-							<text class="lbl" x={c.x} y={c.y} font-size={Math.max(pl.part.label.h, s.width / 70)} text-anchor="middle" dominant-baseline="middle">{nameOf(pl.part)}</text>
+							<text class="lbl" x={c.x} y={c.y} font-size={Math.max(pl.part.label.h, labelMin || s.width / 70)} text-anchor="middle" dominant-baseline="middle">{nameOf(pl.part)}</text>
 						{/if}
 					{/each}
 				</svg>
@@ -256,9 +275,19 @@
 		border-color: var(--kit-accent);
 		box-shadow: 0 0 0 2px var(--kit-accent-line);
 	}
+	.card.sel figcaption {
+		background: var(--kit-accent-soft);
+	}
 	.card.hot {
 		border-color: var(--c, var(--kit-accent));
 		box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--kit-accent)) 45%, transparent);
+	}
+	.chosen {
+		padding: 2px 7px;
+		border-radius: 999px;
+		background: var(--kit-accent);
+		color: var(--kit-accent-ink, #0b1f16);
+		font: 600 10.5px/1.2 var(--kit-sans);
 	}
 	figcaption {
 		display: flex;
@@ -307,6 +336,13 @@
 		font: 600 10.5px/1.2 var(--kit-sans);
 		color: var(--kit-ink-2);
 	}
+	button.stock {
+		background: none;
+		cursor: pointer;
+	}
+	button.stock:hover {
+		border-color: var(--c, var(--kit-faint));
+	}
 	.stock .sw {
 		width: 9px;
 		height: 9px;
@@ -354,9 +390,16 @@
 		stroke-width: 1;
 		vector-effect: non-scaling-stroke;
 	}
+	/* plaque du stock : teintée de la couleur de sa ligne */
 	.sheet.stk {
+		fill: color-mix(in srgb, var(--c, #8fb0c9) 12%, var(--kit-surface-2));
+	}
+	.edge {
+		fill: none;
 		stroke: var(--c, #8fb0c9);
 		stroke-width: 3;
+		vector-effect: non-scaling-stroke;
+		pointer-events: none;
 	}
 	.part {
 		fill: color-mix(in srgb, var(--p, var(--kit-accent)) 22%, transparent);
@@ -379,7 +422,14 @@
 		vector-effect: non-scaling-stroke;
 		pointer-events: none;
 	}
-	.slot,
+	/* contours intérieurs : magenta, la couleur de leur couche DXF (DECOUPE_INT) */
+	.slot {
+		fill: var(--kit-bg);
+		stroke: #c026d3;
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+		pointer-events: none;
+	}
 	.hole {
 		fill: var(--kit-bg);
 		stroke: var(--kit-warn);
@@ -405,6 +455,11 @@
 	.off.opt rect {
 		stroke: var(--kit-accent);
 		fill: color-mix(in srgb, var(--kit-accent) 7%, transparent);
+	}
+	.off.hot rect {
+		stroke: var(--kit-accent);
+		stroke-width: 2.5;
+		fill: color-mix(in srgb, var(--kit-accent) 16%, transparent);
 	}
 	.off text {
 		fill: var(--kit-muted);

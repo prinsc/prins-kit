@@ -1,6 +1,6 @@
 {
 	"name": "@prinsc/prins-kit",
-	"version": "0.11.0",
+	"version": "0.12.0",
 	"description": "Kit partagé des outils kltk (Blondel, Gen-Schema, SlatShape…) : jetons « studio », polices, composants d'interface, sélecteur d'outils, relais serveur, fabrication numérique (imbrication, DXF, G-code).",
 	"type": "module",
 	"license": "MIT",
@@ -36,6 +36,9 @@
 		"./cnc/cam": "./src/cnc/cam.js",
 		"./cnc/gcode-parse": "./src/cnc/gcode-parse.js",
 		"./cnc/materials": "./src/cnc/materials.js",
+		"./cnc/stock": "./src/cnc/stock.js",
+		"./testing": "./src/testing/keys.js",
+		"./scroll": "./src/ui/scrollFx.js",
 		"./swatches": "./src/ui/swatches.js",
 		"./sim": {
 			"svelte": "./src/sim/index.js",
