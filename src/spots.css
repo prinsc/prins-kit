@@ -1,0 +1,28 @@
+/*
+ * Menus « spots » (SlatShape, 2026-12-14, essai GARDÉ ; passé dans le kit le 2026-12-17 pour Blondel) : la partie
+ * survolée d'un menu reste claire, les autres s'assombrissent. `class="spots"` sur le conteneur ; ses parties = ses
+ * enfants directs `section`, `.opt` ou `.spot`. Allumé par `data-spot` sur la racine de l'outil (interrupteur à lui).
+ * Teinte : `--kit-spot-shade` (studio.css, par thème) ; `--spot-x` = marge intérieure de la carte (l'ombre va au bord).
+ */
+@media (hover: hover) {
+	[data-spot] .spots > :is(section, .opt, .spot) {
+		transition:
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+	[data-spot] .spots > :is(section, .opt, .spot) > * {
+		transition: opacity 0.2s ease;
+	}
+	/* un léger retard : traverser le menu ne fait rien clignoter */
+	[data-spot] .spots:has(> :is(section, .opt, .spot):hover) > :is(section, .opt, .spot):not(:hover) {
+		background-color: var(--kit-spot-shade, rgb(0 0 0 / 0.22));
+		box-shadow:
+			calc(-1 * var(--spot-x, 0px)) 0 0 var(--kit-spot-shade, rgb(0 0 0 / 0.22)),
+			var(--spot-x, 0px) 0 0 var(--kit-spot-shade, rgb(0 0 0 / 0.22));
+		transition-delay: 0.07s;
+	}
+	[data-spot] .spots:has(> :is(section, .opt, .spot):hover) > :is(section, .opt, .spot):not(:hover) > * {
+		opacity: 0.42;
+		transition-delay: 0.07s;
+	}
+}

@@ -11,6 +11,7 @@
  */
 
 .kit-root {
+	--kit-spot-shade: rgb(0 0 0 / 0.22); /* menus « spots » (spots.css) */
 	--kit-bg: #121212; /* fond de travail (toile, plan) */
 	--kit-surface: #1c1c1c; /* barres, colonnes, cartes */
 	--kit-surface-2: #232323; /* champs, survols */
@@ -38,6 +39,7 @@
 }
 
 .kit-root[data-theme='light'] {
+	--kit-spot-shade: rgb(0 0 0 / 0.045);
 	--kit-bg: #f8f8f8;
 	--kit-surface: #ffffff;
 	--kit-surface-2: #f7f7f7;

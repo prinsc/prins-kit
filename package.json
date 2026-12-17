@@ -1,6 +1,6 @@
 {
 	"name": "@prinsc/prins-kit",
-	"version": "0.13.0",
+	"version": "0.14.0",
 	"description": "Kit partagé des outils kltk (Blondel, Gen-Schema, SlatShape…) : jetons « studio », polices, composants d'interface, sélecteur d'outils, relais serveur, fabrication numérique (imbrication, DXF, G-code).",
 	"type": "module",
 	"license": "MIT",
@@ -40,11 +40,25 @@
 		"./testing": "./src/testing/keys.js",
 		"./scroll": "./src/ui/scrollFx.js",
 		"./swatches": "./src/ui/swatches.js",
+		"./three": "./src/three/index.js",
+		"./three/shot": "./src/three/shot.js",
+		"./three/tour": "./src/three/tour.js",
+		"./three/handheld": "./src/three/handheld.js",
+		"./three/videoFormat": "./src/three/videoFormat.js",
+		"./three/curtain": "./src/three/curtain.js",
+		"./three/post": "./src/three/post.js",
+		"./three/record": "./src/three/record.js",
+		"./three/catalog": "./src/three/catalog.js",
+		"./three/scene": "./src/three/scene.js",
+		"./three/surfaces": "./src/three/surfaces.js",
+		"./three/director": "./src/three/director.js",
+		"./three/paper": "./src/three/paper.js",
 		"./sim": {
 			"svelte": "./src/sim/index.js",
 			"default": "./src/sim/index.js"
 		},
 		"./studio.css": "./src/studio.css",
+		"./spots.css": "./src/spots.css",
 		"./fonts.css": "./src/fonts.css",
 		"./package.json": "./package.json"
 	},
@@ -57,10 +71,14 @@
 	"peerDependencies": {
 		"lucide-svelte": ">=0.400.0",
 		"svelte": "^5.20.0",
-		"three": ">=0.160.0"
+		"three": ">=0.160.0",
+		"mp4-muxer": ">=5.0.0"
 	},
 	"peerDependenciesMeta": {
 		"three": {
+			"optional": true
+		},
+		"mp4-muxer": {
 			"optional": true
 		}
 	},

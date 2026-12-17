@@ -4,6 +4,39 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.14.0] - 2026-12-17
+
+Demande : « toute l'interface de Blondel doit ressembler à celle de SlatShape… le rendu 3D, la timeline, tout ce genre de
+choses ». La 3D « mise en scène » de SlatShape (rendu, scène, vidéo, timeline) passe ici ; SlatShape garde des relais
+(aucun changement visible), Blondel s'en sert.
+
+### Ajouté
+- `@prinsc/prins-kit/three` (demande `three`, dépendance optionnelle ; `mp4-muxer` aussi, pour la vidéo) :
+  - `three/shot` : plans de caméra en clés `{ u, p, q, f }` (`evalShot`, `fitShot`, `setKey`, `normShot`, fichiers de
+    mouvement `moveToFile` / `moveFromFile`, `rescaleShot`) ; `three/tour` : présentation (`createTours`, `tourAt`,
+    `tourTotal`, `tourBlend`) ; `three/handheld` : « filmé au téléphone » (`humanize`, `humanizeBlend`, `handFor`…) ;
+    `three/videoFormat` : 16:9 et 9:16. JS pur, testés.
+  - `three/post` : qualité « Rendu » (tons, GTAO, halo, profondeur de champ) ; `applyPost(…, { threshold })` règle le
+    seuil du halo ; les pixels NaN ou infinis sont neutralisés avant le halo (sinon un seul pixel blanchissait l'image).
+  - `three/record` : vidéo MP4 image par image (`pickCodec`, `videoEncoder`, `cancelled`).
+  - `three/catalog` (pur) + `three/scene` + `three/surfaces` : matières, sols, murs et ciels (catalogue CC0 ; chaque
+    outil héberge ses fichiers) ; `three/curtain` : rideaux procéduraux, `velvetMaterial`, `tintVelvet`.
+  - `three/director` : vue PLATEAU du studio vidéo (la scène en argile vue d'ailleurs, la caméra qui filme, le trajet, les
+    clés et leurs poignées). L'outil lui passe une `source` : `scene`, `camera`, `aim`, `offline`, `subject()`,
+    `helpers()`. Cadre sur le plus serré des deux angles (panneau étroit) et cadre le premier trajet reçu.
+  - `three/paper` : rendu « Papier » (maquette en carton : studio fixe, creux, bords, fibres) ; `PaperRenderer`, `PAPER`.
+- `ShotTimeline`, `ShotStudio`, `TL_H`, `FPS` : la timeline du studio vidéo (lecture, clés, clé auto, lissé / linéaire,
+  inspecteur, « Partir d'un mouvement », « Mes mouvements », Enregistrer). Textes (`t`), champ numérique (`NumField`),
+  raccourcis (`kbd`), mouvements prêts (`presets`, `presetLabel`), marque des fichiers (`moveFormat`) : de l'outil.
+- `createShotLibrary(key)` : « Mes mouvements » d'un outil, dans le navigateur (testé).
+- `SurfaceTiles` : tuiles des surfaces de la scène.
+- `EditorBar` : la barre du haut des éditeurs (logo, contexte, actions, menus, action principale) et ses boutons
+  `.ic`, `.ghost`, `.export` ; SlatShape et Blondel l'utilisent.
+- `@prinsc/prins-kit/spots.css` : menus « spots » (la partie survolée reste claire, les autres s'assombrissent ;
+  classe `spots` sur le conteneur, `data-spot` sur la racine) ; teinte `--kit-spot-shade` par thème.
+- `CamGrid`, `CamGridPick`, `CAM_GRIDS`, `camGridShapes` : quadrillage de composition de la caméra du studio (tiers,
+  nombre d'or, grille 4 × 4, zones sûres), à l'écran seulement ; tracés purs et testés.
+
 ## [0.13.0] - 2026-12-13
 
 Demande : « comme dans SlatShape, des boutons à droite et à gauche dans le menu du bas pour afficher ou cacher les

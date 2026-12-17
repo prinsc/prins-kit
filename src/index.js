@@ -51,4 +51,14 @@ export { default as PriceTable } from './ui/PriceTable.svelte';
 export { default as LockVeil } from './ui/LockVeil.svelte';
 // kit 0.13.0 : le cadre d'un éditeur : barre des vues (en bas) et bords des panneaux de côté
 export { default as ViewDock } from './ui/ViewDock.svelte';
+export { default as SurfaceTiles } from './ui/SurfaceTiles.svelte';
+// Studio vidéo (timeline à clés), « Mes mouvements » : ceux de SlatShape, repris par Blondel (2026-12-17)
+export { default as ShotTimeline } from './ui/ShotTimeline.svelte';
+export { ShotStudio, TL_H, FPS } from './ui/shotStudio.svelte.js';
+export { createShotLibrary } from './ui/shotLibrary.js';
+export { default as EditorBar } from './ui/EditorBar.svelte';
+export { default as CamGrid } from './ui/CamGrid.svelte';
+export { default as CamGridPick } from './ui/CamGridPick.svelte';
+export { CAM_GRIDS, camGridShapes } from './ui/camGrid.js';
+
 export { default as PanelEdge } from './ui/PanelEdge.svelte';
