@@ -4,13 +4,18 @@
 	// `options` : [{ id, label, name }] ; `current` : id de la langue affichée ; `href(id)` : URL de la langue ;
 	// `onpick(id, e)` : navigation de l'outil (sinon le lien suit son cours) ; `label` : nom du menu (traduit) ;
 	// drapeaux du kit (`Flag`) par défaut, comme SlatShape : `flags={false}` les retire, snippet `flag(id, size)` les remplace ; `big` : bouton plus grand (nav d'un site).
+	// `up` (0.15.0, pied de page de SlatShape) : s'ouvre vers le HAUT. Côté (0.15.0) : calé sous le bord droit du bouton,
+	// sauf s'il sortirait de l'écran (bouton à gauche du menu plein écran d'un téléphone) : alors sous le bord gauche.
 	import { ChevronDown, Check } from 'lucide-svelte';
 	import { motion } from './motion.js';
+	import { sideOf } from './fit.js';
 	import Flag from './Flag.svelte';
 
-	let { options = [], current = '', href = (id) => `?lang=${id}`, onpick = null, label = 'Language', big = false, flags = true, flag } = $props();
+	let { options = [], current = '', href = (id) => `?lang=${id}`, onpick = null, label = 'Language', big = false, up = false, flags = true, flag } = $props();
 	let open = $state(false);
 	let menu = $state(null);
+	let list = $state(null);
+	let side = $state('right');
 	const cur = $derived(options.find((o) => o.id === current) ?? options[0]);
 	const still = $derived(!motion.enabled);
 
@@ -19,6 +24,10 @@
 		if (!onpick) return;
 		e.preventDefault();
 		onpick(id, e);
+	}
+	function toggle() {
+		if (!open) side = sideOf(menu, list?.offsetWidth || 180);
+		open = !open;
 	}
 	function onDown(e) {
 		if (open && menu && !menu.contains(e.target)) open = false;
@@ -29,12 +38,12 @@
 
 <svelte:window onpointerdown={onDown} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
-<div class="lang" class:lang-lg={big} class:still bind:this={menu}>
-	<button type="button" class="lang-btn" aria-haspopup="true" aria-expanded={open} aria-label={`${cur?.label ?? ''} · ${label}`} onclick={() => (open = !open)}>
+<div class="lang" class:lang-lg={big} class:still class:up bind:this={menu}>
+	<button type="button" class="lang-btn" aria-haspopup="true" aria-expanded={open} aria-label={`${cur?.label ?? ''} · ${label}`} onclick={toggle}>
 		{@render drawFlag(cur?.id, 15)}{cur?.label}<ChevronDown size={11} />
 	</button>
 	<!-- liens dans le DOM : crawlables, une URL par langue -->
-	<nav class="lang-menu" class:open aria-label={label}>
+	<nav class="lang-menu" class:open class:left={side === 'left'} aria-label={label} bind:this={list}>
 		{#each options as o (o.id)}
 			<a href={href(o.id)} hreflang={o.id} lang={o.id} class:on={current === o.id} onclick={(e) => pick(e, o.id)}>
 				{@render drawFlag(o.id, 18)}
@@ -88,6 +97,20 @@
 		border-radius: var(--kit-radius);
 		box-shadow: var(--kit-shadow);
 	}
+	.lang-menu.left {
+		right: auto;
+		left: 0;
+		transform-origin: top left;
+	}
+	.up .lang-menu {
+		top: auto;
+		bottom: calc(100% + 6px);
+		transform: translateY(6px) scale(0.95);
+		transform-origin: bottom right;
+	}
+	.up .lang-menu.left {
+		transform-origin: bottom left;
+	}
 	.lang-menu.open {
 		visibility: visible;
 		opacity: 1;
@@ -134,6 +157,13 @@
 	}
 	.lang-btn[aria-expanded='true'] :global(svg:last-child) {
 		rotate: 180deg;
+	}
+	/* vers le haut : le chevron pointe d'abord en haut */
+	.up .lang-btn :global(svg:last-child) {
+		rotate: 180deg;
+	}
+	.up .lang-btn[aria-expanded='true'] :global(svg:last-child) {
+		rotate: 0deg;
 	}
 	.still .lang-menu,
 	.still .lang-btn :global(svg) {

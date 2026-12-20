@@ -35,6 +35,12 @@ export { default as SlotText } from './ui/SlotText.svelte';
 export { default as ProMark } from './ui/ProMark.svelte';
 export { default as TipNote } from './ui/TipNote.svelte';
 export { default as DesktopOnly } from './ui/DesktopOnly.svelte';
+// kit 0.15.0 : flou progressif du bas de l'écran des sites (SlatShape → kit), symbole en isométrie qui se dessine
+// (fenêtres Pro de SlatShape et de Blondel), côté d'ouverture d'un menu qui reste dans l'écran
+export { default as BottomBlur } from './ui/BottomBlur.svelte';
+export { default as IsoMark } from './ui/IsoMark.svelte';
+export { isoExtrude, isoPoint, arcPoints } from './ui/isoMark.js';
+export { sideFor, sideOf } from './ui/fit.js';
 // kit 0.11.0 : découpe (SlatShape → kit) : écran Matières et son bouton, pastilles et photos des matières, plaques
 // imbriquées. Le simulateur d'usinage a sa propre entrée (`@prinsc/prins-kit/sim`, il demande `three`).
 export { default as MaterialPicker } from './ui/MaterialPicker.svelte';

@@ -4,6 +4,26 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.15.0] - 2026-12-20
+
+Demandes de Blondel : « l'effet comme sur SlatShape, avec le flou en bas de l'écran » ; le menu des langues du menu plein
+écran d'un téléphone sortait de l'écran ; « sur SlatShape on a fait le logo en 3D en isométrique et une petite animation,
+faudrait faire pareil ici ». Les deux outils passent sur ces briques (plus de copie dans SlatShape).
+
+### Ajouté
+- `BottomBlur` : flou progressif du bas de l'écran des pages d'un site (huit couches cumulées, sans palier), effacé en haut
+  et en bas de page ; `hidden` (menu plein écran ouvert). Pose `--bblur` sur `:root` (ce qui reste collé en bas s'en écarte).
+- `IsoMark` + `@prinsc/prins-kit/iso` (`isoExtrude`, `isoPoint`, `arcPoints`, JS pur, testé) : un symbole extrudé en
+  isométrie qui se dessine (grille, arêtes en vue éclatée, faces, pièces levées qui s'emboîtent), sorti du `IsoLogo` de
+  SlatShape. Pièces = contours avec trous et arrondis ; flancs cachés retirés, flancs qui se suivent sans angle vif
+  réunis en une face (une teinte par segment). `color` = face avant.
+- `sideFor`, `sideOf` (`ui/fit.js`) : le côté où ouvrir un menu pour qu'il reste dans la fenêtre.
+- `LangMenu` : `up` (s'ouvre vers le haut, pied de page).
+
+### Modifié
+- `LangMenu`, `ToolSwitcher` : calés sous le bord droit du bouton, ou sous le bord gauche s'ils sortiraient de l'écran.
+- `Menu` : `align` 'right' / 'left' bascule de côté dans le même cas.
+
 ## [0.14.0] - 2026-12-17
 
 Demande : « toute l'interface de Blondel doit ressembler à celle de SlatShape… le rendu 3D, la timeline, tout ce genre de

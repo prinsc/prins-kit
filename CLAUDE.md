@@ -35,6 +35,9 @@ Design d'ensemble : `eleazar-portfolio-v2/docs/superpowers/specs/2026-10-18-outi
 | `@prinsc/prins-kit/cnc/stock` | lignes du stock (ajouter, retrouver, modifier, couleur), JS pur ; où il est gardé reste dans l'outil |
 | `PriceTable`, `LockVeil` | prix d'achat au m² modifiables, écran Pro flouté |
 | `reveal`, `revealAll`, `scrub` (aussi `/scroll`) | animations au défilement des pages du site |
+| `BottomBlur` | flou progressif du bas de l'écran des pages d'un site (`hidden` ; `--bblur` = sa hauteur, pour ce qui reste collé en bas) |
+| `IsoMark` + `@prinsc/prins-kit/iso` (`isoExtrude`, `isoPoint`, `arcPoints`) | symbole en isométrie qui se dessine puis s'emboîte (fenêtres Pro de SlatShape et de Blondel) ; les pièces (contours, trous, arrondis) viennent de l'outil, le moteur est JS pur |
+| `sideFor`, `sideOf` | côté d'ouverture d'un menu qui reste dans la fenêtre (`LangMenu`, `ToolSwitcher`, `Menu` s'en servent) |
 | `@prinsc/prins-kit/testing` | `textKeys('NestSheets', …)` : clés de texte demandées par les écrans du kit. Chaque outil teste qu'il les a |
 | `@prinsc/prins-kit/sim` | `GcodeSim` : simulation d'usinage (demande `three`), nourrie par le G-code réel |
 | `@prinsc/prins-kit/three` (+ `/shot`, `/tour`, `/handheld`, `/videoFormat`, `/post`, `/record`, `/catalog`, `/scene`, `/surfaces`, `/curtain`, `/director`, `/paper`) | 3D « mise en scène » commune (code de SlatShape, 0.14.0) : plans de caméra en clés, présentation, filmé au téléphone, formats vidéo (JS pur, testés), qualité Rendu, vidéo MP4 image par image, catalogue et surfaces de la scène, rideaux, vue Plateau (`DirectorView(source, …)`), rendu Papier (`PaperRenderer`). Demande `three` (et `mp4-muxer` pour la vidéo) |

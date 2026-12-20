@@ -6,6 +6,7 @@
 	import BlondelLogo from './BlondelLogo.svelte';
 	import { TOOLS, SWITCHER_TEXT, pick, toolHref } from './tools.js';
 	import { motion } from './ui/motion.js';
+	import { sideOf } from './ui/fit.js';
 
 	/** `current` = id du registre de l'outil qui affiche le menu. */
 	let { current, lang = 'fr' } = $props();
@@ -13,6 +14,13 @@
 	const tx = $derived(SWITCHER_TEXT[lang] ?? SWITCHER_TEXT.en);
 	let open = $state(false);
 	let root = $state(null);
+	let menu = $state(null);
+	// calé sous le bord droit du bouton, sauf s'il sortirait de l'écran (menu plein écran d'un téléphone) : 0.15.0
+	let side = $state('right');
+	function toggle() {
+		if (!open) side = sideOf(root, menu?.offsetWidth || 252);
+		open = !open;
+	}
 
 	function onDown(e) {
 		if (open && root && !root.contains(e.target)) open = false;
@@ -30,11 +38,11 @@
 		aria-expanded={open}
 		aria-label={tx.title}
 		title={tx.title}
-		onclick={() => (open = !open)}
+		onclick={toggle}
 	>
 		<LayoutGrid size={14} />
 	</button>
-	<nav class="kit-sw-menu" class:open class:still={!motion.enabled} aria-label={tx.title}>
+	<nav class="kit-sw-menu" class:open class:left={side === 'left'} class:still={!motion.enabled} aria-label={tx.title} bind:this={menu}>
 		<p class="head">{tx.title}</p>
 		{#each TOOLS as t (t.id)}
 			<a
@@ -99,6 +107,11 @@
 		border-radius: var(--kit-radius);
 		box-shadow: var(--kit-shadow);
 		font-family: var(--kit-sans);
+	}
+	.kit-sw-menu.left {
+		right: auto;
+		left: 0;
+		transform-origin: top left;
 	}
 	.kit-sw-menu.open {
 		visibility: visible;

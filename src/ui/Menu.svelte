@@ -5,13 +5,19 @@
 	// `children({ close })` : le contenu. Classes prêtes pour le contenu : `kit-item` (ligne cliquable, <a> ou
 	// <button>, `.on` = choisie), `kit-mhead` (en-tête : adresse, plan…), `kit-msep` (séparateur).
 	// `align` : 'right' (défaut, sous le bord droit), 'left', 'center'. `up` : s'ouvre vers le haut.
+	// 'right' / 'left' basculent de côté si le menu sortirait de l'écran (0.15.0).
 	import { pop, motion } from './motion.js';
+	import { sideOf } from './fit.js';
 
 	let { open = $bindable(false), align = 'right', up = false, width = 250, label = '', class: cls = '', trigger, children } = $props();
 	let root = $state(null);
 	const toggle = () => (open = !open);
 	const close = () => (open = false);
-	const origin = $derived(`${up ? 'bottom' : 'top'} ${align === 'center' ? 'center' : align}`);
+	let side = $state(align);
+	$effect.pre(() => {
+		if (open) side = align === 'center' ? 'center' : sideOf(root, typeof width === 'number' ? width : 250, align);
+	});
+	const origin = $derived(`${up ? 'bottom' : 'top'} ${side}`);
 </script>
 
 <svelte:window onpointerdown={(e) => open && root && !root.contains(e.target) && close()} onkeydown={(e) => open && e.key === 'Escape' && close()} />
@@ -20,13 +26,13 @@
 	{@render trigger?.({ open, toggle, close })}
 	{#if open}
 		<div
-			class="kit-menu {align} {cls}"
+			class="kit-menu {side} {cls}"
 			class:up
 			class:still={!motion.enabled}
 			role="menu"
 			aria-label={label || undefined}
 			style:width={typeof width === 'number' ? `${width}px` : width}
-			transition:pop={{ origin, base: align === 'center' ? 'translateX(-50%)' : '', y: up ? 6 : -6 }}
+			transition:pop={{ origin, base: side === 'center' ? 'translateX(-50%)' : '', y: up ? 6 : -6 }}
 		>
 			{@render children?.({ close })}
 		</div>
