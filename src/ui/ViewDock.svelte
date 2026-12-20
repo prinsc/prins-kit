@@ -3,16 +3,16 @@
 	// cache le panneau de gauche et celui de droite. À droite des onglets : l'œil (« la montrer ») et la pièce choisie
 	// (clic = ne plus choisir). Trop étroit : les icônes seules. Origine : SlatShape (2026-11-16, boutons des panneaux
 	// 2026-11-19) ; kit 0.13.0.
-	// Vues à plusieurs outils (kit 0.16.0, SlatShape 2026-12-20 : « quand la souris passe au-dessus de Plaques, deux petites
-	// bulles qui s'ouvrent au-dessus de l'onglet : on clique directement sur lamelle ou sur végétal ; juste deux petites
-	// icônes ») : `subs` d'une vue = des bulles rondes, l'icône seule (le nom en infobulle), qui SORTENT de l'onglet (elles
-	// partent de son milieu, montent et s'écartent en ressort) et y rentrent ; au survol (souris), au clic (doigt) ou par ↑
-	// (clavier). L'onglet, lui, ne change pas.
+	// Vues à plusieurs outils (kit 0.16.0, SlatShape 2026-12-20 : « quand la souris passe au-dessus de Plaques, on clique
+	// directement sur lamelle ou sur végétal ; juste deux petites icônes ») : `subs` d'une vue = une petite barre d'icônes
+	// au-dessus de son onglet, au survol (souris), au clic (doigt) ou par ↑ (clavier). L'onglet, lui, ne change pas.
+	// 0.16.1 (même soir : « pas fan des bulles, pas la direction artistique de l'outil ; plutôt de petits boutons comme
+	// pour les rayons X ») : le dessin du sous-menu des rayons X de SlatShape (cadre arrondi, boutons-icônes de la barre
+	// 3D, fondu + léger glissé depuis l'onglet).
 	import { onDestroy, tick } from 'svelte';
-	import { backOut, cubicIn } from 'svelte/easing';
 	import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Eye, X } from 'lucide-svelte';
 	import { tooltip } from '../tooltip.js';
-	import { motionMs } from './motion.js';
+	import { pop } from './motion.js';
 	import { centerIn } from './fit.js';
 
 	/**
@@ -97,20 +97,6 @@
 		const box = dock.parentElement.getBoundingClientRect();
 		at = centerIn(r.left + at, node.offsetWidth, box.left, box.right) - r.left;
 	}
-	// une bulle sort de l'onglet : elle part du milieu du groupe (= l'onglet), monte et s'écarte à sa place en ressort,
-	// l'une après l'autre ; elle y rentre plus vite. L'écart est lu dans le DOM (jamais dans des paramètres réactifs :
-	// à la sortie, la vue ouverte est déjà retombée à null).
-	function bubble(node, { enter = true } = {}) {
-		const box = node.parentElement;
-		const dx = box.offsetWidth / 2 - (node.offsetLeft + node.offsetWidth / 2);
-		const i = [...box.children].indexOf(node);
-		return {
-			delay: enter ? motionMs(i * 45) : 0,
-			duration: motionMs(enter ? 320 : 140),
-			easing: enter ? backOut : cubicIn,
-			css: (t, u) => `opacity:${Math.min(1, t * 1.8).toFixed(3)};transform:translate(${(u * dx).toFixed(2)}px,${(u * 18).toFixed(2)}px) scale(${(0.3 + 0.7 * t).toFixed(4)})`
-		};
-	}
 	// ouvertes : Échap et un clic ailleurs les ferment (Échap ne va pas plus loin : l'outil s'en sert aussi)
 	$effect(() => {
 		if (!opened) return;
@@ -181,6 +167,8 @@
 				aria-label={opened.label}
 				style:left={`${at}px`}
 				use:place
+				in:pop={{ duration: 160, start: 0.96, y: 4, origin: 'bottom center', base: 'translateX(-50%)' }}
+				out:pop={{ duration: 120, start: 0.96, y: 4, origin: 'bottom center', base: 'translateX(-50%)' }}
 				onpointerenter={(e) => over(e, null)}
 				onpointerleave={out}
 				onkeydown={subKey}
@@ -196,9 +184,7 @@
 						class:on
 						use:tooltip={s.label}
 						onclick={() => pickSub(opened, s)}
-						in:bubble|global
-						out:bubble|global={{ enter: false }}
-					><s.icon size={15} /></button>
+					><s.icon size={14} /></button>
 				{/each}
 			</div>
 		{/if}
@@ -244,12 +230,20 @@
 		color: var(--kit-ink);
 		border-color: var(--kit-faint);
 	}
-	/* outils d'une vue : des bulles rondes au-dessus de l'onglet, l'icône seule */
+	/* outils d'une vue : une petite barre d'icônes au-dessus de l'onglet, le dessin des barres d'outils (cadre arrondi,
+	   boutons sans bord), comme le sous-menu des rayons X de SlatShape */
 	.subs {
 		position: absolute;
-		bottom: calc(100% + 8px);
+		bottom: calc(100% + 6px);
 		display: flex;
-		gap: 8px;
+		align-items: center;
+		gap: 2px;
+		padding: 2px;
+		background: color-mix(in srgb, var(--kit-surface) 94%, transparent);
+		border: 1px solid var(--kit-border-2);
+		border-radius: var(--kit-radius);
+		box-shadow: var(--kit-shadow);
+		backdrop-filter: blur(6px);
 		transform: translateX(-50%);
 		outline: none;
 	}
@@ -259,33 +253,25 @@
 		position: absolute;
 		inset: 100% 0 -10px;
 	}
-	/* `scale` et non `transform` au survol : l'entrée et la sortie animent `transform` */
 	.subs button {
 		display: grid;
 		place-items: center;
-		width: 34px;
-		height: 34px;
+		width: 30px;
+		height: 28px;
 		padding: 0;
-		border: 1px solid var(--kit-border-2);
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--kit-surface) 94%, transparent);
-		color: var(--kit-muted);
-		box-shadow: var(--kit-shadow);
-		backdrop-filter: blur(8px);
+		border: 0;
+		border-radius: 4px;
+		background: transparent;
+		color: var(--kit-ink-2);
 		cursor: pointer;
-		transition:
-			scale 160ms ease,
-			color 120ms ease,
-			border-color 120ms ease;
 	}
 	.subs button:hover {
 		color: var(--kit-ink);
-		border-color: var(--kit-faint);
-		scale: 1.1;
+		background: var(--kit-surface-2);
 	}
 	.subs button.on {
 		color: var(--kit-accent);
-		border-color: var(--kit-accent-line);
+		background: var(--kit-accent-soft);
 	}
 	.vtabs {
 		display: flex;

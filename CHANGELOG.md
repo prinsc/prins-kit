@@ -4,6 +4,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.16.1] - 2026-12-20
+
+### Modifié
+- `ViewDock` : les outils d'une vue ne sont plus des bulles rondes mais une petite barre d'icônes au-dessus de l'onglet,
+  le dessin des barres d'outils (cadre arrondi, boutons sans bord, survol et choix comme la barre 3D de SlatShape), qui
+  apparaît par un fondu et un léger glissé depuis l'onglet (« pas fan des bulles, pas la direction artistique de l'outil ;
+  plutôt de petits boutons comme pour les rayons X »).
+
 ## [0.16.0] - 2026-12-20
 
 Demande de SlatShape : « quand la souris passe au-dessus de Plaques, deux petites bulles qui s'ouvrent au-dessus de
