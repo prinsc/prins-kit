@@ -20,7 +20,7 @@
 <div class="gridpick" bind:this={root}>
 	<button type="button" class="gbtn" class:on={open || value !== 'none'} aria-expanded={open} aria-label={t('vs.grid')} use:tooltip={t('vs.grid.tip')} onclick={() => (open = !open)}><Grid3x3 size={14} /></button>
 	{#if open}
-		<div class="gmenu" role="radiogroup" aria-label={t('vs.grid')} transition:pop={{ origin: 'top right' }}>
+		<div class="gmenu" data-ondo="top hang cling float" role="radiogroup" aria-label={t('vs.grid')} transition:pop={{ origin: 'top right' }}>
 			{#each CAM_GRIDS as g (g)}
 				<button type="button" role="radio" aria-checked={value === g} class:on={value === g} use:tooltip={g === 'safe' ? t('vs.grid.safe.h') : ''} onclick={() => pick(g)}>{t(`vs.grid.${g}`)}</button>
 			{/each}

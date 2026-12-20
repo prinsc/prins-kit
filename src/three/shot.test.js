@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normShot, evalShot, fitShot, shotError, keyAt, setKey, moveKey, deleteKey, updateKey, SHOT_MAX_KEYS } from './shot.js';
+import { normShot, evalShot, fitShot, shotError, keyAt, setKey, moveKey, deleteKey, updateKey, retimeShot, SHOT_MAX_KEYS } from './shot.js';
 
 const K = (u, x, f = 32) => ({ u, p: [x, 1.5, 5], q: [x, 1.2, 0], f });
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≠ ${b}`);
@@ -11,7 +11,7 @@ test('normShot : trié, nettoyé, unique ; null sans clé valable', () => {
 	assert.equal(normShot({ keys: [{ u: 0.5, p: [0, 0], q: [0, 0, 0] }] }), null);
 	const s = normShot({ interp: 'bizarre', keys: [K(0.8, 2), { u: 'x' }, K(-1, 0, 500), K(0.80001, 3), null, K(0.3, 1)] });
 	assert.equal(s.interp, 'smooth');
-	assert.deepEqual(s.keys.map((k) => k.u), [0, 0.3, 0.8]);
+	assert.deepEqual(s.keys.map((k) => k.u), [0, 0.3, 0.80001]); // deux clés à moins de SHOT_EPS : une seule (instants gardés au millionième)
 	assert.equal(s.keys[0].f, 110); // angle borné
 	assert.equal(s.keys[2].p[0], 3); // même instant : la dernière l'emporte
 	assert.equal(normShot({ interp: 'linear', keys: [K(0, 0)] }).interp, 'linear');
@@ -166,4 +166,29 @@ test('coller : écarts gardés, une clé au même instant remplacée, rangs des 
 	const out = pasteKeys(s, [s.keys[1], s.keys[2]], 0.9); // la seconde sortirait : laissée
 	assert.deepEqual(out.index.length, 1);
 	assert.equal(pasteKeys(s, [], 0.5), null);
+});
+
+test('retimeShot : chaque clé garde son instant en secondes ; plus court = coupé, plus long = la caméra attend', () => {
+	const sec = (s, d) => s.keys.map((k) => Math.round(k.u * d * 1000) / 1000);
+	// 12 s, clés à 0, 3, 6 et 9 s : passé à 9 s, la dernière reste à 9 s (au bout)
+	const s12 = normShot({ keys: [K(0, 0), K(0.25, 1), K(0.5, 2), K(0.75, 3)] });
+	const s9 = retimeShot(s12, 12, 9);
+	assert.deepEqual(sec(s9, 9), [0, 3, 6, 9]);
+	for (const t of [0, 1.5, 4, 7.2, 9]) near(evalShot(s9, t / 9).p[0], evalShot(s12, t / 12).p[0], 1e-3);
+	// plus long : mêmes instants, puis la caméra reste sur la dernière clé
+	const s15 = retimeShot(s12, 12, 15);
+	assert.deepEqual(sec(s15, 15), [0, 3, 6, 9]);
+	assert.deepEqual(evalShot(s15, 14 / 15).p, s12.keys[3].p);
+	// plus court qu'une clé : coupé là où était la caméra, les clés d'après tombent
+	const s5 = retimeShot(s12, 12, 5);
+	assert.deepEqual(sec(s5, 5), [0, 3, 5]);
+	const cut = evalShot(s12, 5 / 12);
+	near(s5.keys[2].p[0], cut.p[0], 1e-3);
+	near(s5.keys[2].f, cut.f, 1e-2);
+	// une clé pile au bout : rien à ajouter
+	assert.deepEqual(sec(retimeShot(s12, 12, 6), 6), [0, 3, 6]);
+	// aller-retour sans coupe : le même plan
+	assert.deepEqual(retimeShot(retimeShot(s12, 12, 20), 20, 12), s12);
+	assert.equal(retimeShot(null, 12, 9), null);
+	assert.deepEqual(retimeShot(s12, 12, 12), s12);
 });

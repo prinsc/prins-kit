@@ -11,6 +11,7 @@
 	// Passée dans le kit le 2026-12-17 (Blondel la reprend) : textes (`t`, `num`), champ numérique (`NumField`), raccourcis
 	// (`kbd`), mouvements prêts (`presets`, `presetLabel`), « Mes mouvements » (`library`, `createShotLibrary`) et marque des
 	// fichiers (`moveFormat`) viennent de l'outil.
+	import { untrack } from 'svelte';
 	import Switch from './Switch.svelte';
 	import KitNumField from './NumField.svelte';
 	import { SkipBack, Play, Pause, ChevronLeft, ChevronRight, DiamondPlus, Diamond, Trash2, Spline, Minus, Repeat, Waypoints, Video, X, Save, Download, FolderOpen, CopyPlus, Aperture } from 'lucide-svelte';
@@ -234,6 +235,49 @@
 		saving = false;
 	}
 	const fmtT = (s) => `${num(s, 1)}`;
+
+	// --- durée totale, tapée dans l'horloge (2026-12-20 : « sur une animation de 5 secondes, si j'ai envie de l'écourter à 3
+	// secondes, je peux le modifier directement dans la timeline ») ---------------------------------------------------------
+	// Même soir : « ma dernière clé à 9 secondes, je mets 9 secondes : elle doit être à 9 secondes » : les clés gardent leur
+	// instant en secondes (`studio.setDuration`, comme le champ Durée de l'inspecteur et celui de la carte Vidéo). Entrée ou
+	// sortie du champ = appliquer, Échap = annuler, ↑ ↓ = une seconde (Maj : un dixième). Bornes : 1 à 180 s.
+	const DUR_MIN = 1;
+	const DUR_MAX = 180;
+	let durText = $state('');
+	let durEditing = $state(false);
+	const durShown = $derived(durEditing ? durText : fmtT(dur));
+	function durParse(text) {
+		const v = Number(String(text).replace(/\s/g, '').replace(',', '.'));
+		return Number.isFinite(v) && v > 0 ? Math.round(Math.min(DUR_MAX, Math.max(DUR_MIN, v)) * 10) / 10 : null;
+	}
+	function durSet(v) {
+		if (v == null || !look || Math.abs(v - dur) < 1e-9) return;
+		studio.setDuration(v); // les clés gardent leur instant en secondes
+	}
+	function durKey(e) {
+		e.stopPropagation(); // les raccourcis du studio (Espace, flèches…) n'y touchent pas
+		if (e.key === 'Enter') return void e.currentTarget.blur();
+		if (e.key === 'Escape') {
+			durText = fmtT(dur);
+			durEditing = false;
+			return void e.currentTarget.blur();
+		}
+		if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+			e.preventDefault();
+			const v = durParse(durText) ?? dur;
+			durSet(durParse(v + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 0.1 : 1)));
+			durText = fmtT(dur);
+		}
+	}
+	function durCommit() {
+		if (durEditing) durSet(durParse(durText));
+		durEditing = false;
+	}
+	// une durée plus courte que l'instant en cours : la tête de lecture revient à la fin
+	$effect(() => {
+		const d = dur;
+		untrack(() => studio.time > d + 1e-6 && studio.seek(d));
+	});
 </script>
 
 <svelte:window onpointerdown={(e) => (menu || saving) && !e.target.closest('.pops') && ((menu = false), (saving = false))} />
@@ -246,7 +290,24 @@
 			<button type="button" class="ib play" class:on={studio.playing} aria-label={studio.playing ? t('vs.pause') : t('vs.play')} use:tooltip={(studio.playing ? t('vs.pause') : t('vs.play')) + kbd('vt.play')} onclick={() => studio.toggle()}>
 				{#if studio.playing}<Pause size={14} />{:else}<Play size={14} />{/if}
 			</button>
-			<span class="clock mono"><b>{fmtT(studio.time)}</b> / {fmtT(dur)} s</span>
+			<span class="clock mono"
+				><b>{fmtT(studio.time)}</b> /
+				<input
+					class="dur mono"
+					type="text"
+					inputmode="decimal"
+					autocomplete="off"
+					spellcheck="false"
+					aria-label={t('cam.duration')}
+					use:tooltip={t('cam.duration')}
+					style:width="{Math.max(2, durShown.length) + 0.6}ch"
+					value={durShown}
+					onfocus={(e) => ((durText = fmtT(dur)), (durEditing = true), e.currentTarget.select())}
+					oninput={(e) => (durText = e.currentTarget.value)}
+					onkeydown={durKey}
+					onblur={durCommit}
+				/> s</span
+			>
 			<span class="sep"></span>
 			<button type="button" class="ib" aria-label={t('vs.key.prev')} use:tooltip={t('vs.key.prev') + kbd('vt.prev')} onclick={() => studio.stepKey(-1)}><ChevronLeft size={14} /><Diamond size={10} /></button>
 			<button type="button" class="ib key" class:hot={studio.moved} aria-label={studio.keyHere() >= 0 ? t('vs.key.set') : t('vs.key.add')} use:tooltip={(keys.length >= SHOT_MAX_KEYS && studio.keyHere() < 0 ? t('vs.key.max', { n: SHOT_MAX_KEYS }) : studio.keyHere() >= 0 ? t('vs.key.set') : t('vs.key.add')) + kbd('vt.key')} onclick={() => studio.addKey()}><DiamondPlus size={15} /></button>
@@ -270,7 +331,7 @@
 				<button type="button" class="tb" class:on={menu} aria-expanded={menu} use:tooltip={t('vs.from.tip')} onclick={openMenu}><Waypoints size={13} /><span class="lbl">{t('vs.moves')}</span></button>
 				<button type="button" class="tb" class:on={saving} aria-expanded={saving} use:tooltip={t('vs.save.tip')} onclick={openSave}><Save size={13} /><span class="lbl">{t('vs.save')}</span></button>
 				{#if menu}
-					<div class="menu" transition:pop={{ origin: 'bottom right', y: 6 }}>
+					<div class="menu" data-ondo="top hang cling float" transition:pop={{ origin: 'bottom right', y: 6 }}>
 						<h5>{t('vs.moves.mine')}</h5>
 						{#each moves as m (m.id)}
 							<div class="mine" use:tooltip={t('vs.moves.apply.tip')}>
@@ -292,7 +353,7 @@
 					</div>
 				{/if}
 				{#if saving}
-					<form class="menu save" transition:pop={{ origin: 'bottom right', y: 6 }} onsubmit={(e) => (e.preventDefault(), doSave())}>
+					<form class="menu save" data-ondo="top hang cling float" transition:pop={{ origin: 'bottom right', y: 6 }} onsubmit={(e) => (e.preventDefault(), doSave())}>
 						<label for="shot-name">{t('vs.save.name')}</label>
 						<input id="shot-name" type="text" maxlength="80" bind:value={saveName} bind:this={nameInput} autocomplete="off" spellcheck="false" />
 						{#if replacing}<p class="warn">{t('vs.save.replace', { name: replacing.name })}</p>{/if}
@@ -326,12 +387,12 @@
 					<span class="rl">{t('vs.key')}</span>
 					<NumField compact label={t('vs.time')} value={leadKey ? leadKey.u * dur : 0} suffix="s" decimals={2} step={0.1} min={0} max={dur} onchange={(v) => studio.setField('t', v)} />
 					<NumField compact label={t('vs.fov')} hint={t('vs.fov.h', { mm: focal(leadKey?.f ?? (look.fov ?? fovDef)) })} value={leadKey?.f ?? (look.fov ?? fovDef)} mixed={mixed('f')} suffix="°" decimals={0} step={1} min={15} max={75} hardMin={8} hardMax={110} onchange={(v) => studio.setField('f', v)} />
-					<NumField compact label={t('cam.duration')} bind:value={look.pathDuration} def={durationDef} suffix="s" min={4} max={60} hardMin={1} hardMax={180} step={1} />
+					<NumField compact label={t('cam.duration')} value={look.pathDuration} onchange={(v) => studio.setDuration(v)} def={durationDef} suffix="s" min={4} max={60} hardMin={1} hardMax={180} step={1} />
 				</div>
 			{:else}
 				<div class="irow one">
 					<span class="rl">{t('vs.key')}</span>
-					<NumField compact label={t('cam.duration')} bind:value={look.pathDuration} def={durationDef} suffix="s" min={4} max={60} hardMin={1} hardMax={180} step={1} />
+					<NumField compact label={t('cam.duration')} value={look.pathDuration} onchange={(v) => studio.setDuration(v)} def={durationDef} suffix="s" min={4} max={60} hardMin={1} hardMax={180} step={1} />
 				</div>
 				<p class="none">{t('vs.none')}</p>
 			{/if}
@@ -371,6 +432,11 @@
 		font: 500 12px/1 var(--kit-sans);
 		container-type: inline-size;
 		z-index: 6;
+	}
+	/* un menu ouvert (Mouvements, Enregistrer sous) passe devant les onglets de la vue (`ViewDock`, z 7), relevés juste
+	   au-dessus de la timeline : ils en cachaient le bas, et le bouton Enregistrer ne se cliquait plus */
+	.stl:has(.menu) {
+		z-index: 8;
 	}
 	.bar {
 		display: flex;
@@ -458,6 +524,32 @@
 		color: var(--kit-ink);
 		font-weight: 600;
 	}
+	/* la durée totale se tape ici : un champ qui se lit comme le texte de l'horloge, souligné pour dire qu'on peut la changer */
+	.dur {
+		box-sizing: content-box;
+		height: 18px;
+		margin: 0 1px;
+		padding: 0 2px;
+		border: 0;
+		border-bottom: 1px dashed var(--kit-border-2);
+		border-radius: 3px 3px 0 0;
+		background: transparent;
+		color: var(--kit-ink-2);
+		font: inherit;
+		text-align: center;
+		outline: none;
+		cursor: text;
+	}
+	.dur:hover {
+		color: var(--kit-ink);
+		border-bottom-color: var(--kit-accent-line);
+		background: var(--kit-surface-2);
+	}
+	.dur:focus {
+		color: var(--kit-ink);
+		border-bottom: 1px solid var(--kit-accent);
+		background: var(--kit-surface-2);
+	}
 	.kname {
 		padding-left: 6px;
 		color: var(--kit-muted);
@@ -481,6 +573,7 @@
 		margin-left: 8px;
 		color: var(--kit-ok, var(--hot, var(--kit-accent)));
 		font-size: 11.5px;
+		line-height: 1.4; /* la barre est à 1 : avec overflow, le bas du g d'« Enregistré » était coupé */
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -586,6 +679,7 @@
 	}
 	.mn {
 		max-width: 100%;
+		line-height: 1.35; /* sinon le bas des g, p, y d'un nom est coupé */
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;

@@ -11,7 +11,7 @@
  * temps, ou sa poignée) déplace tout le groupe du même décalage. La sélection ne suit pas la tête
  * de lecture ; poser une clé (K, clé auto) la choisit.
  */
-import { evalShot, setKey, moveKeys, offsetKeys, setKeysField, deleteKeys, keyAt, rescaleShot, pasteKeys, duplicateAt } from '../three/shot.js';
+import { evalShot, setKey, moveKeys, offsetKeys, setKeysField, deleteKeys, keyAt, rescaleShot, retimeShot, pasteKeys, duplicateAt } from '../three/shot.js';
 import { videoAspect } from '../three/videoFormat.js';
 
 /** Images par seconde de la vidéo : les instants se calent dessus. */
@@ -129,6 +129,37 @@ export class ShotStudio {
 		this.on = false;
 		this.viewer?.setStudio(false);
 	}
+
+	/**
+	 * Durée totale (s), d'où qu'elle se change (horloge de la timeline, inspecteur, carte Vidéo de l'outil) : les clés du
+	 * plan sur mesure gardent leur instant EN SECONDES (`retimeShot`). Pendant un même geste (grattage, flèches, saisies
+	 * à moins de 0,8 s l'une de l'autre), on repart toujours du plan d'avant le geste : descendre puis remonter ne perd
+	 * aucune clé.
+	 */
+	setDuration(d) {
+		const look = this.look;
+		if (!look) return;
+		const to = Math.min(180, Math.max(1, +d || 0));
+		const from = this.duration;
+		if (Math.abs(to - from) < 1e-9) return;
+		if (look.cameraPath === 'perso' && look.shot?.keys?.length) {
+			const cur = plain(look.shot);
+			const now = performance.now();
+			const g = this.retiming;
+			const base = g && now - g.at < 800 && g.sig === JSON.stringify(cur) ? g : { shot: cur, from };
+			const s = retimeShot(base.shot, base.from, to);
+			if (s) {
+				look.shot = s;
+				this.retiming = { shot: base.shot, from: base.from, at: now, sig: JSON.stringify(s) };
+				const n = s.keys.length;
+				if (this.picked.some((i) => i >= n)) this.picked = this.picked.filter((i) => i < n);
+				if (this.lead >= n) this.lead = this.picked.at(-1) ?? -1;
+			}
+		}
+		look.pathDuration = to;
+		if (this.on) this.seek(Math.min(this.time, to), false);
+	}
+	retiming = null;
 
 	/** Pose le plan dans le projet (et passe la vidéo en « Personnalisé »). */
 	commit(shot) {

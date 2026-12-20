@@ -4,6 +4,28 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.16.2] - 2026-12-20
+
+Demandes de SlatShape : « sur une animation de 5 secondes, l'écourter à 3 directement dans la timeline » ; « ma dernière
+clé à 9 secondes, je mets 9 secondes : elle doit être à 9 secondes » ; « le g est coupé » ; « Ondo apparaît devant mon truc ».
+
+### Ajouté
+- `ShotTimeline` : le total de l'horloge (« 1,2 / 5,0 s ») se tape (Entrée, Échap, ↑ ↓ = 1 s, Maj = 0,1 s, 1 à 180 s).
+- `ShotStudio.setDuration(d)` : la seule porte pour changer la durée (horloge, inspecteur, carte Vidéo de l'outil). Les
+  clés gardent leur instant en secondes ; plus court = coupé comme au montage (une clé posée là où était la caméra, les
+  suivantes tombent) ; plus long = la caméra attend. Un même geste (< 0,8 s) repart du plan d'avant lui.
+- `retimeShot(shot, from, to)` (`three/shot.js`, JS pur, testé).
+
+### Modifié
+- `normShot` garde les instants des clés au millionième (au millième, 3,5 s devenait 3,49 s sur 180 s).
+- Menus de `ShotTimeline`, `CamGridPick` et bulle de `Help` : `data-ondo` (`float`), pour que la mascotte de l'outil
+  s'efface quand ils s'ouvrent par-dessus elle.
+
+### Corrigé
+- `ShotTimeline` : « Enregistré dans Mes mouvements » et les noms des mouvements n'ont plus le bas des lettres coupé
+  (hauteur de ligne de 1 héritée de la barre) ; un menu ouvert passe devant la barre des vues de l'outil, qui cachait le
+  bouton « Enregistrer ».
+
 ## [0.16.1] - 2026-12-20
 
 ### Modifié

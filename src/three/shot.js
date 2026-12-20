@@ -40,7 +40,7 @@ export function normShot(s) {
 		const q = vec3(k.q);
 		if (!Number.isFinite(u) || !p || !q) continue;
 		const f = +k.f;
-		keys.push({ u: Math.min(1, Math.max(0, round(u))), p, q, f: Number.isFinite(f) && f > 0 ? round(Math.min(FOV_MAX, Math.max(FOV_MIN, f)), 100) : null });
+		keys.push({ u: Math.min(1, Math.max(0, round(u, 1e6))), p, q, f: Number.isFinite(f) && f > 0 ? round(Math.min(FOV_MAX, Math.max(FOV_MIN, f)), 100) : null });
 	}
 	keys.sort((a, b) => a.u - b.u);
 	const out = [];
@@ -304,6 +304,25 @@ export function deleteKeys(shot, idx) {
 	const on = new Set(uniq(idx, K.length));
 	const keys = K.filter((_, i) => !on.has(i));
 	return keys.length ? { ...shot, keys } : { ...shot, keys: [K[0]] };
+}
+
+/**
+ * La durée du plan passe de `from` à `to` secondes (2026-12-20, SlatShape : « une vidéo de 12 secondes, ma dernière clé à
+ * 9 secondes ; je mets 9 secondes : elle doit être à 9 secondes, toujours ») : chaque clé garde son instant EN SECONDES,
+ * le trajet est le même jusqu'à la fin. Plus court : comme une coupe au montage, le plan s'arrête où la caméra était à cet
+ * instant (une clé y est posée) et les clés d'après tombent. Plus long : la caméra attend après la dernière clé.
+ */
+export function retimeShot(shot, from, to) {
+	const s = normShot(shot);
+	if (!s || !(from > 0) || !(to > 0) || Math.abs(from - to) < 1e-9) return s;
+	const k = from / to;
+	const keys = s.keys.filter((x) => x.u * k <= 1 + SHOT_EPS).map((x) => ({ ...x, u: Math.min(1, x.u * k) }));
+	const last = keys[keys.length - 1];
+	if (keys.length < s.keys.length && (!last || last.u < 1 - SHOT_EPS)) {
+		const e = evalShot(s, to / from);
+		keys.push({ u: 1, p: e.p, q: e.q, f: e.f });
+	}
+	return normShot({ ...s, keys });
 }
 
 /**

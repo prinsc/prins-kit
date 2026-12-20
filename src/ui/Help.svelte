@@ -71,7 +71,7 @@
 	<CircleHelp size={12} />
 </button>
 {#if open}
-	<div use:portal class="pop" class:below={pos.below} style="left:{pos.left}px; top:{pos.top}px; width:{W}px" role="tooltip" transition:pop={{ origin: pos.below ? 'top center' : 'bottom center', base: pos.below ? '' : 'translateY(-100%)', y: pos.below ? -4 : 4, duration: 150 }}>
+	<div use:portal class="pop" data-ondo="float" class:below={pos.below} style="left:{pos.left}px; top:{pos.top}px; width:{W}px" role="tooltip" transition:pop={{ origin: pos.below ? 'top center' : 'bottom center', base: pos.below ? '' : 'translateY(-100%)', y: pos.below ? -4 : 4, duration: 150 }}>
 		<strong>{h.t}</strong>
 		<p>{@html h.b}</p>
 	</div>
