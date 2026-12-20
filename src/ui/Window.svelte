@@ -17,6 +17,7 @@
 	import { X } from 'lucide-svelte';
 	import { pop, veil, motionMs } from './motion.js';
 	import { portal } from './portal.js';
+	import { layer, escapes } from './layers.js';
 
 	let {
 		open = $bindable(false),
@@ -108,9 +109,17 @@
 			})
 		);
 	}
+	// Échap ne ferme que la fenêtre du dessus (`layers.js`, 2026-12-20 : la fenêtre Pro de Blondel par-dessus Exporter,
+	// Échap fermait les deux)
+	const lyr = layer();
+	$effect(() => {
+		if (!open) return;
+		lyr.raise();
+		return () => lyr.drop();
+	});
 </script>
 
-<svelte:window onkeydown={(e) => open && e.key === 'Escape' && (e.preventDefault(), close())} />
+<svelte:window onkeydown={(e) => open && escapes(e, lyr) && (e.preventDefault(), close())} />
 
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

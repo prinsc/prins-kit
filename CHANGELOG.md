@@ -4,6 +4,28 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.16.0] - 2026-12-20
+
+Demande de SlatShape : « quand la souris passe au-dessus de Plaques, deux petites bulles qui s'ouvrent au-dessus de
+l'onglet : on clique directement sur lamelle ou sur végétal ; juste deux petites icônes », pour ouvrir le même onglet sur
+l'un ou l'autre de ses outils.
+
+### Ajouté
+- `ViewDock` : une vue peut avoir plusieurs outils, `subs` [{ id, label, icon }] (à partir de deux) et `sub` (celui qu'elle
+  montre) ; `onsub(view, sub)`. Des bulles rondes, l'icône seule (le nom en infobulle et pour les lecteurs d'écran),
+  sortent de son onglet en ressort, l'une après l'autre, au survol, au clic (doigt) ou par ↑ au clavier, et y rentrent ;
+  Échap ou un clic ailleurs les ferme. L'onglet ne change pas. Sans `subs`, rien ne change.
+- `centerIn` (`ui/fit.js`, JS pur, testé) : un menu centré sur son déclencheur qui reste dans la vue.
+
+## [0.15.1] - 2026-12-20
+
+### Corrigé
+- `Modal` et `Window` : Échap ne ferme plus que la fenêtre du dessus. Dans Blondel, la fenêtre Pro s'ouvre par-dessus la
+  fenêtre Exporter et Échap fermait les deux d'un coup (chacune écoutait `window` sans savoir qui était au-dessus).
+  Nouvelle pile de calques `ui/layers.js` (`layer`, `escapes`, pure, testée) : un calque monte à l'ouverture, descend à
+  la fermeture ; Échap n'est pris que par celui du dessus et jamais deux fois (`defaultPrevented`), quel que soit l'ordre
+  de montage des composants. Rien à changer dans les outils.
+
 ## [0.15.0] - 2026-12-20
 
 Demandes de Blondel : « l'effet comme sur SlatShape, avec le flou en bas de l'écran » ; le menu des langues du menu plein

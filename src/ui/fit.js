@@ -19,3 +19,11 @@ export function sideOf(el, width, pref = 'right') {
 	if (!el || typeof window === 'undefined') return pref;
 	return sideFor(el.getBoundingClientRect(), width, document.documentElement.clientWidth || window.innerWidth, pref);
 }
+
+// Milieu d'un menu CENTRÉ sur son déclencheur (pastilles au-dessus d'un onglet de `ViewDock`, kit 0.16.0) : `center`,
+// ramené pour que le menu (`width`) reste entre `left` et `right`. Trop large pour la place : centré dedans. JS pur.
+export function centerIn(center, width, left, right, margin = 8) {
+	const a = left + margin + width / 2;
+	const b = right - margin - width / 2;
+	return a > b ? (left + right) / 2 : Math.min(b, Math.max(a, center));
+}
