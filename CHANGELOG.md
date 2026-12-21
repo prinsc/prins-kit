@@ -4,6 +4,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.16.3] - 2026-12-21
+
+Demande de SlatShape : « pour les explications les plus complexes… en dessous du texte, une petite animation qui montre
+exactement ce que ce truc-là va faire ».
+
+### Ajouté
+- `Help` : `media` (snippet, facultatif) = une illustration SOUS le texte (dessin animé, image). La bulle s'élargit
+  (320 px au lieu de 290) et choisit le côté qui a la place pour sa hauteur.
+
+### Modifié
+- `Help` : une bulle plus haute que la place disponible est ramenée dans l'écran sans changer de côté ; si elle couvre
+  alors son bouton, elle passe à côté de lui (à droite, sinon à gauche).
+
 ## [0.16.2] - 2026-12-20
 
 Demandes de SlatShape : « sur une animation de 5 secondes, l'écourter à 3 directement dans la timeline » ; « ma dernière
