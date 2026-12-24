@@ -4,6 +4,104 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [sem
 Tant qu'on est en `0.x`, une version MINEURE (`0.2.0`) peut casser l'API : les outils
 dépendent de `^0.1.0`, qui n'accepte que les correctifs `0.1.x`.
 
+## [0.17.0] - 2026-12-23
+
+Demande faite sur Origami : « tout ce qui est décor, photo, vidéo, édition, rendu et papier, on peut peut-être le mettre
+dans le kit, puisque ça va être la même chose partout ». Et : « qu'on ne puisse pas dézoomer ou partir super loin de notre
+forme ; une grosse box, mais une box quand même ». Origami s'en sert le premier ; SlatShape et Blondel ne changent pas tant
+qu'ils ne le branchent pas (sauf la vue Plateau, qui profite de la laisse).
+
+### Ajouté
+- `@prinsc/prins-kit/stage` : les ÉCRANS de mise en scène d'une vue 3D. `StageStudio` enveloppe le canevas de l'outil et
+  pose dessus les onglets Scène | Vidéo | Photo, Édition | Rendu, Réaliste | Papier, les cartes (`SceneCard`,
+  `VideoCard`), le studio photo (`PhotoBar`, `PhotoStudio`, `createPhotoStore`), le studio vidéo (timeline et Plateau),
+  Présenter, le voile d'enregistrement. L'outil fournit un `api` (contrat en tête de `StageStudio.svelte`) et ses textes.
+- `three/look` : `createLook({ tours, defaults, fields })` → réglages d'une scène, bornés (`normLook`, `lookDiff`). PUR.
+- `three/stage` : `createStage` = le plateau (sol, mur, socle, rideaux, spots sur rail, anneau lumineux au-dessus,
+  contre-jour, soleil, ciels, effets, Papier), en mètres, avec sa propre scène ; tout se règle sur la taille de l'objet, et
+  le métal reflète le décor posé.
+- `three/objectMoves` (mouvements autour d'un objet posé, PUR), `three/film` (essai, présentation, MP4), `three/skins` (15
+  finitions, PUR) et `three/metal` (leurs matières, calculées).
+- `three/cameraLeash` : la LAISSE. `leashControls(controls, { min, max }, { share, room, hold })` à chaque image : le point
+  visé reste près de l'objet, et on ne recule que jusqu'à ce que l'objet n'occupe plus que `share` de la vue. Souple au
+  bord ; un film n'est jamais bridé (`hold`). PUR, testé.
+- `three/pace` (interne à `stage`) : la CADENCE. Pendant un geste ou un film, l'image est calculée un peu moins fine (1,6
+  point par point d'écran au départ, jamais sans ombres de contact), et descend seulement si la carte ne suit pas : temps
+  réel de chaque image, borne WebGL à borne WebGL (`createClock`), deux images d'attente au plus. À l'arrêt, pleine
+  finesse. Photos et vidéos : toujours pleine finesse.
+- Rideaux tout autour (`curtainRound`) : 5,5 m de large et de profondeur au moins, plus si l'objet est grand ; leur velours
+  et le sol gardent une part de la lumière d'ambiance (fermés, ils étaient presque noirs). Un ciel choisi les ouvre, « Aucun »
+  les referme. PAS de rotonde : le mur qui faisait le tour de la pièce, essayé, n'a pas plu (Eléazar).
+- Une PIÈCE autour de l'objet (`look.room: 'piece'`, `three/room` PUR, `three/roomMesh`) : de carrée à ronde (`roomRound`, %),
+  largeur, profondeur, et l'objet où l'on veut (`roomX` / `roomZ`, % de la place libre : jamais dans un mur). `ui/RoomPlan` :
+  le petit plan qu'on tire à la souris. Un seul mur : `wallGap`, distance au mur. Plinthes (`plinth*`, profils de SlatShape).
+  L'anneau et le rail des spots se rangent dans la pièce, une tenture derrière l'objet tient entre ses murs.
+- `three/human` : la silhouette humaine en carton de SlatShape (dessin maison), aussi dans la carte Scène (`human*`).
+- `three/workSet` : décor d'une vue de TRAVAIL (Édition) : fond calme en dégradé et un TAPIS DE DÉCOUPE de maquettiste
+  (`three/cutMat` PUR, `three/cutMatMesh`) qui couvre TOUTE la scène (« je déteste le fait que tu l'aies mis en tout petit ») :
+  gris en thème clair, émeraude en sombre, quadrillage du grand carreau au millimètre, velours ras, estompé à l'horizon. Un cadre doré délimite la zone de
+  travail ; les mesures servent : zéro des règles au coin avant gauche de l'objet, chiffres lisibles des quatre côtés, cotes
+  dorées de sa largeur et de sa profondeur, emprise en pointillé, angles et rapporteur, hauteur écrite au bord. À demi
+  transparent (`matA` dans `WORK_THEMES`) : plein, il se voyait « beaucoup trop ». Environ 2,4 ms
+  par image en plein écran sur une Radeon Pro 560X. `createWorkSet({ title, num })` ; `fit({ w, d, h })` : l'emprise de l'objet
+  (`h` à 0 : rien n'est posé, aucune cote).
+- `three/isoView` (PUR) : vue ISOMÉTRIQUE avec la caméra en perspective d'un outil (objectif de 2°, reculée d'autant : même
+  taille à l'écran) : `isoSwitch`, `isIso`, `isoClip`, `ISO_DIR`. En Rendu, les lampes suspendues ne se dessinent pas (elles
+  passaient devant l'objet), leur lumière reste ; pas de flou de profondeur.
+- `three/rehearse` : la RÉPÉTITION. Passer en Rendu figeait la page 10 s la première fois (40 programmes compilés l'un après
+  l'autre, puis attendus au premier dessin). `rehearse(renderer, draw, …)` joue l'image sans rien dessiner, la carte compile à
+  côté ; puis chaque matière se dessine une première fois, une par tranche, hors de la toile. `stage.open({ step })` : ouvrir le
+  plateau sans figer (la vue d'avant reste vivante) ; `enter()` reste pour tout faire d'un trait. Réglage qui demande du neuf à
+  la carte (une lampe de plus) : même chose, l'image d'avant reste (`onLearn(pct | null)`). Mesuré sur une Radeon 560X,
+  navigateur neuf : 11,9 s dont 9,9 s figées → 8 s, jamais plus de 0,4 s d'arrêt ; ensuite 0,5 s.
+- `StageStudio` : carte « Préparation du rendu » (`api.onOpen({ key, pct } | null)`, `api.onLearn(pct | null)`). Textes à
+  fournir : `open.h`, `open.note`, `open.code`, `open.object`, `open.set`, `open.images`, `open.shaders`, `open.mirror`.
+- Socle (`three/stand` PUR) : six bords (`standEdge` : droit, biseau, arrondi, creux, doucine, gradins), leur taille
+  (`standEdgeSize`), le même en bas (`standEdgeBoth`), profondeur (`standDepth` : ovale, rectangle), angles arrondis
+  (`standCorner`), six matières de plus (laqué, métal, plâtre, ardoise, chêne et noyer massifs), teinte des matières à texture
+  (`standTint`), brillance (`standGloss`, au-delà de la moitié : un vernis). Poli ou verni, il reflète le décor.
+- Spots AU SOL (`upLights`, `up*`, `three/upLights` PUR) : 1 à 6 projecteurs autour du socle, tournés vers l'objet : intensité,
+  température ou couleur, hauteur visée, distance, ouverture, rotation, faisceaux visibles. Ils restent dans la pièce, devant le
+  mur, hors du socle ; deux au plus portent une ombre.
+- `three/turnStage` : `TurnStage`, la vue 3D d'un menu « Modèle 3D » (née dans SlatShape) : objet en argile, anneaux, flèches et
+  cubes de three.js, vues prêtes, caméra qui suit un changement d'échelle. L'outil en fait une classe fille et écrit
+  `grabbed` / `moved` / `released`. Étirer se compte au chemin parcouru (three.js : ×9 pour 40 px pris près du centre).
+- `three/pivotOrbit` (tourner autour du point sous le curseur) et `three/studioGestures` (Alt + glisser : tourner la tête ;
+  Alt + molette : objectif), repris de SlatShape.
+- `photos`, `photos/formats` : stockage des photos d'un projet (IndexedDB) et formats, sans composant.
+
+- `OffcutPanel` : le panneau « Chutes » de la vue des plaques de SlatShape (plaques de l'atelier avec leur couleur et leur
+  usage, chutes laissées par le projet) ; `titleOf` pour les noms de l'outil, `children` pour un bilan. Clés `ch.*`, `stk.*`
+  (composées : `ch.s.mine|off|paused|none`, `stk.use.auto|first|off`). `Tour` : le guide par étapes de SlatShape. Clés `tour.*`.
+- `NestSheets` : un bouton de téléchargement (`.kit-dl`) peut être éteint (`disabled`) pendant que la pose se calcule.
+- `NestSheets` : `titleOf(s, i)` (nom de la plaque, défaut P1) et snippet `overlay(pl, points)` (gravure, lignes de pli…).
+- `StockPanel` : `infoOf(id)` (finition et formats d'une matière hors du catalogue du kit) et `nameOf(k)` (nom du panneau).
+
+### Modifié
+- `DirectorView` (Plateau) : la caméra est tenue en laisse autour du sujet et du trajet (avant : 250 m).
+- `DirectorView` et le rendu réclament la carte graphique rapide (`powerPreference: 'high-performance'`) : sur un portable
+  à deux cartes, le navigateur prenait la petite (4 images par seconde au lieu de 60). L'outil doit le demander aussi pour
+  SON `WebGLRenderer`.
+- `createPost` : la scène est rendue par `scenePass` (`ScenePass`, seul rendu multi-échantillonné) puis copiée dans la chaîne :
+  l'anticrénelage 4× ne coûte plus sur chaque passe (51,7 ms au lieu de 75,6 par image pleine finesse, Radeon 560X). Régler
+  `post.scenePass.samples`, plus les cibles du compositeur.
+- `stage.css` : `.kst-swatches` (pastilles en grille, `--n` par rangée) ; la carte Scène ne défile plus jamais en largeur.
+  ⚠️ Safari : jamais `aspect-ratio` sur un BOUTON qui a une marge intérieure, il l'ajoute à la hauteur (pastilles ovales).
+- Plateau : l'ombre de contact ne fait plus de halo sur un mur loin derrière l'objet (`thickness` suit sa taille) ; murs,
+  sol et plinthe restent sous le seuil du halo ; en scène ouverte le métal ne blanchit plus (`calmHighlights`, reflets de la
+  salle adoucis). Choisir un mur ou une pièce ouvre des rideaux fermés tout autour.
+- `createPost` : `gtao.share` (1 par défaut) = finesse de l'occlusion ; à 0,5 elle coûte quatre fois moins.
+- `ShotStudio` : le sol peut venir de la vue (`viewer.floorY`), pour un objet sur un socle.
+- `ShotTimeline` : l'horloge ne passe plus à la ligne.
+
+### Textes à fournir
+`textKeys('StageStudio', 'SceneCard', 'VideoCard', 'PhotoBar', 'ShotTimeline', 'CamGridPick')`, plus les clés COMPOSÉES ou
+rangées dans une table : `sc.tab.{mat,light,decor,fx}`, `room.*` (dont `room.hid`, `room.shape.{carree,arrondie,ronde}`,
+`room.at.{milieu,mur,angle}`), `plinth.*`, `hu.{left,right}`, `stand.*` (dont `stand.edge.*`), `wall.*`, `floor.*` (sols et
+socles : `STAND_MATERIALS`), `amb.*`,
+`sky.*`, `ph.f.{16x10…}`, `cam.<mouvement>` et `.tip`, `cam.perso`, `cur.{closed,half}`, `load.{tex,hdr}`,
+`cam.models.{desk,phone}`, `vs.view.*`, `vs.handle.{p,q}`, `vs.pos`, `vs.aim`, `vs.{x,y,z}.h`.
+
 ## [0.16.3] - 2026-12-21
 
 Demande de SlatShape : « pour les explications les plus complexes… en dessous du texte, une petite animation qui montre

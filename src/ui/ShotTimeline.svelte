@@ -516,6 +516,7 @@
 	}
 	.clock {
 		min-width: 92px;
+		white-space: nowrap;
 		padding: 0 6px;
 		color: var(--kit-muted);
 		font-size: 12px;

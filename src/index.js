@@ -47,6 +47,9 @@ export { default as MaterialPicker } from './ui/MaterialPicker.svelte';
 export { default as MaterialButton } from './ui/MaterialButton.svelte';
 export { default as NestSheets } from './ui/NestSheets.svelte';
 export { default as StockPanel } from './ui/StockPanel.svelte';
+// kit 0.17.0 : panneau « Chutes » de la vue des plaques et guide par étapes (SlatShape → kit), repris par Origami
+export { default as OffcutPanel } from './ui/OffcutPanel.svelte';
+export { default as Tour } from './ui/Tour.svelte';
 export { swatch, swatchTones } from './ui/swatches.js';
 export { materialPhoto } from './ui/materialPhotos.js';
 // kit 0.12.0 : le reste de la vue « Plaques » et de l'onglet « Coût », écrit deux fois jusque-là

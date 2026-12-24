@@ -1,6 +1,6 @@
 {
 	"name": "@prinsc/prins-kit",
-	"version": "0.16.3",
+	"version": "0.17.0",
 	"description": "Kit partagé des outils kltk (Blondel, Gen-Schema, SlatShape…) : jetons « studio », polices, composants d'interface, sélecteur d'outils, relais serveur, fabrication numérique (imbrication, DXF, G-code).",
 	"type": "module",
 	"license": "MIT",
@@ -54,9 +54,32 @@
 		"./three/surfaces": "./src/three/surfaces.js",
 		"./three/director": "./src/three/director.js",
 		"./three/paper": "./src/three/paper.js",
+		"./three/look": "./src/three/look.js",
+		"./three/cameraLeash": "./src/three/cameraLeash.js",
+		"./three/isoView": "./src/three/isoView.js",
+		"./three/rehearse": "./src/three/rehearse.js",
+		"./three/pivotOrbit": "./src/three/pivotOrbit.js",
+		"./three/studioGestures": "./src/three/studioGestures.js",
+		"./three/objectMoves": "./src/three/objectMoves.js",
+		"./three/film": "./src/three/film.js",
+		"./three/stage": "./src/three/stage.js",
+		"./three/turnStage": "./src/three/turnStage.js",
+		"./three/room": "./src/three/room.js",
+		"./three/stand": "./src/three/stand.js",
+		"./three/cutMat": "./src/three/cutMat.js",
+		"./three/workSet": "./src/three/workSet.js",
+		"./three/human": "./src/three/human.js",
+		"./three/skins": "./src/three/skins.js",
+		"./three/metal": "./src/three/metal.js",
 		"./sim": {
 			"svelte": "./src/sim/index.js",
 			"default": "./src/sim/index.js"
+		},
+		"./photos": "./src/ui/photos.js",
+		"./photos/formats": "./src/ui/photoFormats.js",
+		"./stage": {
+			"svelte": "./src/stage/index.js",
+			"default": "./src/stage/index.js"
 		},
 		"./studio.css": "./src/studio.css",
 		"./spots.css": "./src/spots.css",
@@ -73,13 +96,17 @@
 		"lucide-svelte": ">=0.400.0",
 		"svelte": "^5.20.0",
 		"three": ">=0.160.0",
-		"mp4-muxer": ">=5.0.0"
+		"mp4-muxer": ">=5.0.0",
+		"fflate": ">=0.8.0"
 	},
 	"peerDependenciesMeta": {
 		"three": {
 			"optional": true
 		},
 		"mp4-muxer": {
+			"optional": true
+		},
+		"fflate": {
 			"optional": true
 		}
 	},

@@ -9,6 +9,7 @@
 	//  - `useStock` (bindable) : le projet se sert du stock ; `where` : où le stock est gardé (texte), ou snippet `status`
 	//    (état de l'enregistrement dans le compte) ; `texts` / `locale` : infobulles et nombres des champs (`NumField`) ;
 	//  - `materials` : ids proposés ; `mat` : matière d'une nouvelle ligne ; `colorOf(i)` : couleur de la ligne ;
+	//  - `infoOf(id)` : { finish, sheets } d'une matière (défaut : le catalogue du kit) ; `nameOf(k)` : nom du panneau k ;
 	//  - textes : `t` / `num` de l'outil, clés `stk.*`, `mat.*`, `mp.close`.
 	import { X, Plus, Copy, Trash2, Layers } from 'lucide-svelte';
 	import { scale } from 'svelte/transition';
@@ -31,6 +32,8 @@
 		status,
 		texts = {},
 		locale = 'fr-BE',
+		infoOf = materialById,
+		nameOf = (k) => `P${k}`,
 		usedOf = () => ({ n: 0, sheets: [], mine: false }),
 		colorOf = () => 'var(--kit-accent)',
 		t = (k) => k,
@@ -59,10 +62,10 @@
 	const maxSide = $derived(Math.max(1, ...list.map((e) => Math.max(e.w, e.h))));
 	const matOptions = $derived([
 		{ value: '', label: t('stk.any') },
-		...(materials ?? MATERIALS.map((m) => m.id)).map((m) => ({ value: m, label: t(`mat.${m}`), swatch: swatch(materialById(m).finish) }))
+		...(materials ?? MATERIALS.map((m) => m.id)).map((m) => ({ value: m, label: t(`mat.${m}`), swatch: swatch(infoOf(m).finish) }))
 	]);
 	// formats vendus dans cette matière, un clic les prend
-	const presets = $derived(sel ? materialById(sel.mat || mat || 'mdf').sheets.map((f) => f.split('x').map(Number)) : []);
+	const presets = $derived(sel ? infoOf(sel.mat || mat || 'mdf').sheets.map((f) => f.split('x').map(Number)) : []);
 
 	const edit = (patch) => onchange(patchLine(list, selI, patch));
 	// le rang est lu AVANT `onchange` : `list` est déjà la nouvelle liste juste après
@@ -123,7 +126,7 @@
 						<div role="option" tabindex="0" aria-selected={selI === i} class="card" class:on={selI === i} onclick={() => (selI = i)} in:scale={{ start: 0.9, duration: motionMs(180) }}>
 							<div class="draw">
 								<!-- à l'échelle du plus grand panneau du stock -->
-								<span class="sheet" style:width={`${(Math.max(e.w, e.h) / maxSide) * 100}%`} style:aspect-ratio={`${Math.max(e.w, e.h)} / ${Math.min(e.w, e.h)}`} style:background={e.mat ? swatch(materialById(e.mat).finish) : undefined}>
+								<span class="sheet" style:width={`${(Math.max(e.w, e.h) / maxSide) * 100}%`} style:aspect-ratio={`${Math.max(e.w, e.h)} / ${Math.min(e.w, e.h)}`} style:background={e.mat ? swatch(infoOf(e.mat).finish) : undefined}>
 									{#if e.n > 1}<span class="qty mono">× {e.n}</span>{/if}
 								</span>
 							</div>
@@ -163,7 +166,7 @@
 							<div><dt>{t('stk.d.origin')}</dt><dd>{sel.note || (isOffcut(sel) ? t('stk.d.offcut') : t('stk.d.bought'))}</dd></div>
 							{#if sel.at}<div><dt>{t('stk.d.at')}</dt><dd>{dateOf(sel.at)}</dd></div>{/if}
 							<div><dt>{t('stk.d.area')}</dt><dd class="mono">{num((sel.w * sel.h) / 1e6, 2)} m²{#if sel.n > 1}&nbsp;× {sel.n}{/if}</dd></div>
-							<div><dt>{t('stk.d.here')}</dt><dd>{#if u.mine}{t('stk.mine')}{:else if sel.use === 'off'}{t('stk.d.offNow')}{:else if u.n}{t('stk.d.on', { s: u.sheets.map((k) => `P${k}`).join(', ') })}{:else if !useStock}{t('stk.d.useOff')}{:else}{t('stk.d.none')}{/if}</dd></div>
+							<div><dt>{t('stk.d.here')}</dt><dd>{#if u.mine}{t('stk.mine')}{:else if sel.use === 'off'}{t('stk.d.offNow')}{:else if u.n}{t('stk.d.on', { s: u.sheets.map(nameOf).join(', ') })}{:else if !useStock}{t('stk.d.useOff')}{:else}{t('stk.d.none')}{/if}</dd></div>
 						</dl>
 						<div class="usage">
 							<span class="lbl">{t('stk.use.l')}</span>

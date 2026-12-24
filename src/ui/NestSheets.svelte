@@ -6,10 +6,12 @@
 	//  - `nesting` : résultat de `nestGroups` ; `heading(g)` : titre d'un groupe de matière (null = pas de titre) ;
 	//  - `selection` : ids choisis ; `onpick(id, add)` (id null = rien ; `add` : Maj / Ctrl) ;
 	//  - `toneOf(part)` : couleur d'une pièce (défaut : l'accent), `nameOf(part)` : son repère (défaut : l'id),
-	//    `sheetTone(s, g)` : teinte de la plaque ;
+	//    `sheetTone(s, g)` : teinte de la plaque ; `titleOf(s, i)` : son nom (défaut : P1, P2…) ;
 	//  - `stockTone(s)` : couleur de la plaque prise dans le stock ; `hot` : index de plaques à entourer ; `hotOffcut` :
 	//    index de la plaque dont la chute est montrée ; `onstock(s)` : clic sur « du stock » (absent = simple étiquette) ;
 	//  - `chosen` : mot affiché sur la plaque de `focus` (« choisie ») ; `show(i)` (bind:this) : amène une plaque à l'écran ;
+	//  - snippet `overlay(pl, points)` : ce que l'outil dessine EN PLUS sur chaque pièce (gravure, lignes de pli) ;
+	//    `points(polyligne)` donne l'attribut `points` à sa place sur la plaque ;
 	//  - snippet `children` : entre la rangée du zoom et les plaques ;
 	//  - snippet `actions(s, i)` : boutons à droite du titre (simuler, DXF…). Dessous 380 px de large, la carte ne
 	//    garde que les icônes ; dessous 240 px, le schéma seul.
@@ -35,6 +37,7 @@
 		toneOf = () => null,
 		nameOf = (p) => p.id,
 		sheetTone = () => null,
+		titleOf = (s) => `P${s.index + 1}`,
 		stockTone = () => null,
 		t = (k) => k,
 		num = (v, d = 0) => Number(v).toFixed(d),
@@ -44,6 +47,7 @@
 		onstock = null,
 		actions,
 		tools,
+		overlay,
 		children
 	} = $props();
 
@@ -125,7 +129,7 @@
 			{#if title}<h3 class="ghead">{title}</h3>{/if}
 			<figure class="card" class:sel={focus === i} class:has={s.placements.some((pl) => sel.has(pl.part.id))} class:hot={hot.includes(s.index)} style:--c={s.stock != null ? stockTone(s) : null} style:--m={sheetTone(s, g)} bind:this={cards[i]}>
 				<figcaption>
-					<span class="t">P{s.index + 1}</span>
+					<span class="t">{titleOf(s, i)}</span>
 					{#if chosen && focus === i}<span class="chosen">{chosen}</span>{/if}
 					{#if s.stock != null}
 						{@const tipText = t('sh.stock.tip', { w: l(s.width), h: l(s.height, true) })}
@@ -136,7 +140,7 @@
 					<span class="grow"></span>
 					{@render actions?.(s, i, g)}
 				</figcaption>
-				<span class="tag">P{s.index + 1}</span>
+				<span class="tag">{titleOf(s, i)}</span>
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<svg viewBox={`0 0 ${s.width} ${s.height}`} onclick={(e) => !add(e) && onpick(null, false)}>
 					<rect class="sheet" class:stk={s.stock != null} x="0" y="0" width={s.width} height={s.height} />
@@ -172,6 +176,7 @@
 							{@const c = at(pl.matrix, h.x, h.y, s.height)}
 							<circle class="hole" cx={c.x} cy={c.y} r={h.r} />
 						{/each}
+						{@render overlay?.(pl, (q) => points(q, pl.matrix, s.height))}
 						{#if pl.part.label}
 							{@const c = at(pl.matrix, pl.part.label.x, pl.part.label.y, s.height)}
 							<text class="lbl" x={c.x} y={c.y} font-size={Math.max(pl.part.label.h, labelMin || s.width / 70)} text-anchor="middle" dominant-baseline="middle">{nameOf(pl.part)}</text>
@@ -366,6 +371,10 @@
 	.card :global(.kit-dl:hover) {
 		color: var(--kit-ink);
 		border-color: var(--kit-faint);
+	}
+	.card :global(.kit-dl:disabled) {
+		opacity: 0.45;
+		cursor: default;
 	}
 	.card :global(.kit-dl.sim) {
 		border-color: var(--kit-accent-line);

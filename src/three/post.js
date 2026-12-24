@@ -5,8 +5,9 @@
  * (sRGB) → SMAA → finition (vignettage, aberration, chaleur / contraste / saturation, grain).
  *
  * Anti-crénelage : le post-traitement rend dans SES tampons, où l'antialias du canvas ne s'applique pas (arêtes en
- * escalier, moiré des pièces fines). MSAA ×4 dans ces tampons + SMAA en bout de chaîne ; la vidéo suréchantillonne en
- * plus (`composer.setPixelRatio`).
+ * escalier, moiré des pièces fines). MSAA ×4 pour la scène + SMAA en bout de chaîne ; la vidéo suréchantillonne en
+ * plus (`composer.setPixelRatio`). Seule la scène a des arêtes : elle a son tampon MSAA à elle (`scenePass.samples`),
+ * les passes plein écran écrivent dans des tampons simples (une image complète coûtait un tiers de plus sinon).
  *
  * Les réglages sont ceux de la scène (`look`) : `ao` (occlusion), `grain` (interrupteur grain + vignettage, avec leurs
  * forces `fxGrain`, `fxVignette` en %), `fxChroma`, `fxWarm` (-100..100), `fxContrast` (-100..100), `fxSat`
@@ -21,6 +22,8 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -61,21 +64,56 @@ export const FinishShader = {
 /** Effet réglé en % (`look[k]`), borné à [lo, hi], ramené à [lo, hi] / 100. */
 export const fxOf = (look, k, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, +look?.[k] || 0)) / 100;
 
-/** Crée la chaîne (sans le halo) : `{ composer, gtao, bokeh, smaa, finishPass, bloom: null }`. */
+/** La scène, dans son propre tampon MSAA, puis recopiée (résolue) dans la chaîne. `samples` à 0 : directement. */
+class ScenePass extends RenderPass {
+	constructor(scene, camera, w, h, samples = 4) {
+		super(scene, camera);
+		// la profondeur n'est lue par personne (l'occlusion et le flou refont la leur) : inutile de la résoudre
+		this.target = new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { type: THREE.HalfFloatType, samples, resolveDepthBuffer: false });
+		this.copy = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.clone(CopyShader.uniforms), vertexShader: CopyShader.vertexShader, fragmentShader: CopyShader.fragmentShader, blending: THREE.NoBlending, depthTest: false, depthWrite: false }));
+	}
+	get samples() {
+		return this.target.samples;
+	}
+	set samples(n) {
+		if (n === this.target.samples) return;
+		this.target.samples = n;
+		this.target.dispose();
+	}
+	setSize(w, h) {
+		this.target.setSize(Math.max(1, w), Math.max(1, h));
+	}
+	render(renderer, writeBuffer, readBuffer, ...rest) {
+		if (!this.target.samples) return super.render(renderer, writeBuffer, readBuffer, ...rest);
+		super.render(renderer, writeBuffer, this.target, ...rest);
+		this.copy.material.uniforms.tDiffuse.value = this.target.texture;
+		renderer.setRenderTarget(readBuffer);
+		this.copy.render(renderer);
+	}
+	dispose() {
+		this.target.dispose();
+		this.copy.material.dispose();
+		this.copy.dispose();
+	}
+}
+
+/** Crée la chaîne (sans le halo) : `{ composer, scenePass, gtao, bokeh, smaa, finishPass, bloom: null }`. */
 export function createPost(renderer, scene, camera, w, h) {
 	const pr = renderer.getPixelRatio();
-	const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
+	const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType });
 	const composer = new EffectComposer(renderer, rt);
 	composer.setPixelRatio(pr);
 	composer.setSize(w, h);
-	composer.addPass(new RenderPass(scene, camera));
+	const scenePass = new ScenePass(scene, camera, w * pr, h * pr);
+	composer.addPass(scenePass);
 	const gtao = new GTAOPass(scene, camera, w, h);
 	// Les traits épais (`LineSegments2`, cotes et arêtes) sont des maillages : le passage des normales de GTAO les
-	// dessinait en grands quadrilatères noirs. three ne cache que `Line2` : on cache toute la famille.
+	// dessinait en grands quadrilatères noirs. three ne cache que `Line2` : on cache toute la famille, et ce qui n'est pas
+	// de la matière (faisceaux, ombres de contact : `userData.noAO`).
 	gtao._overrideVisibility = function () {
 		const cache = this._visibilityCache;
 		this.scene.traverse((o) => {
-			if ((o.isPoints || o.isLine || o.isLineSegments2) && o.visible) {
+			if ((o.isPoints || o.isLine || o.isLineSegments2 || o.userData.noAO) && o.visible) {
 				o.visible = false;
 				cache.push(o);
 			}
@@ -83,6 +121,10 @@ export function createPost(renderer, scene, camera, w, h) {
 	};
 	gtao.updateGtaoMaterial({ radius: 0.22, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 16, distanceFallOff: 1 });
 	gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+	// finesse de l'occlusion (part de l'image) : une ombre douce se calcule très bien à demi-taille, quatre fois moins cher
+	gtao.share = 1;
+	const sizeOf = gtao.setSize.bind(gtao);
+	gtao.setSize = (x, y) => sizeOf(Math.max(1, Math.round(x * gtao.share)), Math.max(1, Math.round(y * gtao.share)));
 	composer.addPass(gtao);
 	const bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.0025, maxblur: 0.006 });
 	composer.addPass(bokeh);
@@ -91,7 +133,7 @@ export function createPost(renderer, scene, camera, w, h) {
 	composer.addPass(smaa);
 	const finishPass = new ShaderPass(FinishShader);
 	composer.addPass(finishPass);
-	return { composer, gtao, bokeh, smaa, finishPass, bloom: null };
+	return { composer, scenePass, gtao, bokeh, smaa, finishPass, bloom: null };
 }
 
 /**
@@ -140,11 +182,26 @@ export function stepGrain(p, t = null) {
 	u.value = t == null ? (u.value + 0.37) % 100 : t % 100;
 }
 
+/** Rend la mémoire de la chaîne (ses tampons) sans la défaire : ses programmes restent prêts, elle repart sans attente. */
+export function restPost(p) {
+	if (!p?.composer) return;
+	const seen = new Set();
+	const drop = (x) => {
+		if (!x || typeof x !== 'object' || seen.has(x)) return;
+		seen.add(x);
+		if (x.isWebGLRenderTarget) x.dispose(); // three les refait au prochain dessin
+		else if (Array.isArray(x)) x.forEach(drop);
+	};
+	for (const o of [p.composer, ...p.composer.passes]) Object.values(o).forEach(drop);
+}
+
 /** Libère la chaîne et vide les champs de `p`. */
 export function disposePost(p) {
 	if (!p?.composer) return;
+	for (const x of p.composer.passes) x.dispose?.();
 	p.composer.dispose?.();
 	p.composer = null;
+	p.scenePass = null;
 	p.finishPass = null;
 	p.bokeh = null;
 	p.gtao = null;

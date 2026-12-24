@@ -1,0 +1,284 @@
+/* Écrans de mise en scène (kit 0.17.0 : `StageStudio`, `SceneCard`, `VideoCard`, `PhotoBar`) ; origine : SlatShape.
+   Importé par ces composants. Classes `kst-` : communes à plusieurs écrans, et à la section que l'outil ajoute dans la
+   carte Scène (sa matière). Ne lit que les jetons `--kit-*`. */
+.kst-card {
+	--spot-x: 12px;
+	position: absolute;
+	top: 48px;
+	left: 10px;
+	z-index: 12;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	width: 330px;
+	/* bornée à la place libre (au-dessus de la timeline et du dock de l'outil), défile dedans */
+	max-height: calc(100% - 110px - var(--kst-tl, 0px));
+	padding: 10px 12px;
+	box-sizing: border-box;
+	/* jamais de défilement en travers : un contenu trop large est un défaut, pas une page à faire glisser */
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	border: 1px solid var(--kit-border-2);
+	background: color-mix(in srgb, var(--kit-surface) 96%, transparent);
+	color: var(--kit-ink);
+	border-radius: var(--kit-radius);
+	box-shadow: var(--kit-shadow);
+	backdrop-filter: blur(8px);
+	font-family: var(--kit-sans);
+}
+.kst-head {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding-bottom: 4px;
+	font-size: 12.5px;
+}
+.kst-x {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	margin-left: auto;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--kit-muted);
+	border-radius: 4px;
+	cursor: pointer;
+}
+.kst-x:hover {
+	color: var(--kit-ink);
+	background: var(--kit-surface-2);
+}
+/* onglets d'une carte */
+.kst-stabs {
+	display: grid;
+	grid-template-columns: repeat(var(--n, 4), minmax(0, auto));
+	justify-content: stretch;
+	gap: 2px;
+	flex: none;
+	padding: 2px;
+	margin-bottom: 6px;
+	border-radius: var(--kit-radius);
+	background: var(--kit-surface-2);
+}
+.kst-stabs button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 28px;
+	padding: 0 4px;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--kit-muted);
+	border-radius: 4px;
+	font: 500 11.5px/1 var(--kit-sans);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.kst-stabs button:hover {
+	color: var(--kit-ink);
+}
+.kst-stabs button.on {
+	background: var(--kit-surface);
+	border-color: var(--kit-border-2);
+	color: var(--kit-ink);
+}
+/* une section : un titre, ses réglages, de l'air */
+.kst-sg {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 15px 0 17px;
+	border-top: 1px solid var(--kit-border);
+}
+.kst-stabs + .kst-sg {
+	border-top: 0;
+	padding-top: 8px;
+}
+.kst-sg h4 {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 0 0 4px;
+	font: 600 12.5px var(--kit-sans);
+	color: var(--kit-ink);
+}
+.kst-sg h4 em {
+	font: 400 11.5px var(--kit-sans);
+	font-style: normal;
+	color: var(--kit-muted);
+}
+.kst-sg h5 {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 12px 0 2px;
+	font: 600 10.5px var(--kit-sans);
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--kit-faint);
+}
+.kst-sg h5 em {
+	font: 400 11.5px var(--kit-sans);
+	font-style: normal;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--kit-muted);
+}
+.kst-hint {
+	margin: 0;
+	font-size: 11.5px;
+	line-height: 1.45;
+	color: var(--kit-muted);
+}
+.kst-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+}
+.kst-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+/* pastille de couleur ou de matière */
+.kst-dot {
+	position: relative;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid var(--kit-border-2);
+	border-radius: 50%;
+	background: var(--c, #999);
+	box-shadow: inset 0 0 0 2px var(--kit-surface);
+	overflow: hidden;
+	cursor: pointer;
+}
+.kst-dot.on {
+	border-color: var(--kit-accent);
+	box-shadow:
+		inset 0 0 0 2px var(--kit-surface),
+		0 0 0 2px var(--kit-accent-soft-strong, var(--kit-accent-soft));
+}
+.kst-dot.pick {
+	background: conic-gradient(#e66, #ec6, #6c6, #6ce, #66e, #e6e, #e66);
+}
+.kst-dot.pick input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+/* pastilles en grille (finitions) : des carrés au plus de 1 / `--n` de la largeur. `min-width: 0` et une hauteur libre :
+   sous Safari, un bouton à `aspect-ratio` étiré par sa rangée devenait ovale et poussait la carte en largeur */
+.kst-swatches {
+	display: grid;
+	grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr));
+	align-items: start;
+	gap: 6px;
+}
+.kst-swatches > button {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	height: auto;
+}
+/* le carré vient du CONTENU : sur un bouton, Safari ajoute sa marge intérieure à la hauteur donnée par `aspect-ratio`
+   (31,75 × 39,75 px : des pastilles ovales) */
+.kst-swatches > button > * {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+}
+/* choix en texte */
+.kst-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 26px;
+	padding: 0 9px;
+	border: 1px solid var(--kit-border-2);
+	background: var(--kit-surface-2);
+	color: var(--kit-ink-2);
+	border-radius: 4px;
+	font: 500 11.5px/1 var(--kit-sans);
+	cursor: pointer;
+}
+.kst-chip:hover {
+	color: var(--kit-ink);
+	border-color: var(--kit-faint);
+}
+.kst-chip.on {
+	color: var(--kit-ink);
+	border-color: var(--kit-accent-line);
+	background: var(--kit-accent-soft-strong, var(--kit-accent-soft));
+}
+.kst-chip.lone {
+	align-self: flex-start;
+}
+.kst-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--kit-border-2);
+	background: var(--kit-surface-2);
+	color: var(--kit-ink-2);
+	border-radius: var(--kit-radius);
+	font: 500 12.5px/1 var(--kit-sans);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.kst-btn:hover:not(:disabled),
+.kst-btn.on {
+	color: var(--kit-ink);
+	border-color: var(--kit-faint);
+}
+.kst-btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.kst-btn .mono {
+	font: 500 11px var(--kit-mono);
+	color: var(--kit-muted);
+}
+.kst-btn.rec {
+	border-color: color-mix(in srgb, var(--kit-err) 50%, transparent);
+	background: color-mix(in srgb, var(--kit-surface) 88%, var(--kit-err));
+	color: var(--kit-ink);
+}
+.kst-btn.rec svg {
+	color: var(--kit-err);
+}
+.kst-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--kit-ink-2);
+	font: inherit;
+	font-size: 11.5px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+.kst-card button:focus-visible,
+.kst-bar button:focus-visible {
+	outline: 2px solid var(--kit-accent);
+	outline-offset: 1px;
+}
+@media (max-width: 720px) {
+	.kst-card {
+		width: calc(100% - 20px);
+	}
+}

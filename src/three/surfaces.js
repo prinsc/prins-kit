@@ -11,6 +11,7 @@
  */
 import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { ahead } from './rehearse.js';
 
 export function createSceneAssets({ renderer, pmrem = null, base = '/assets/scene', track = (_label, p) => p } = {}) {
 	const texCache = new Map();
@@ -93,12 +94,16 @@ export function createSceneAssets({ renderer, pmrem = null, base = '/assets/scen
 		}
 	}
 
+	/** Le préfiltrage a ses propres programmes : compilés d'avance, la page ne les attend pas. */
+	const filterAhead = (hdr) => ahead(renderer, () => pmrem.fromEquirectangular(hdr).dispose());
+
 	/** Ambiance d'intérieur `hdri/<id>_1k.hdr` → carte d'environnement préfiltrée. */
 	function loadHDR(id) {
 		if (hdrCache.has(id)) return hdrCache.get(id);
 		const url = `${base}/hdri/${id}_1k.hdr`;
-		const p = track({ key: 'load.hdr', n: id }, new HDRLoader().loadAsync(url), url).then((hdr) => {
+		const p = track({ key: 'load.hdr', n: id }, new HDRLoader().loadAsync(url), url).then(async (hdr) => {
 			hdr.mapping = THREE.EquirectangularReflectionMapping;
+			await filterAhead(hdr);
 			const env = pmrem.fromEquirectangular(hdr).texture;
 			hdr.dispose();
 			return env;
@@ -112,8 +117,9 @@ export function createSceneAssets({ renderer, pmrem = null, base = '/assets/scen
 		const key = `sky:${sky.id}`;
 		if (hdrCache.has(key)) return hdrCache.get(key);
 		const url = `${base}/sky/${sky.hdri}_2k.hdr`;
-		const p = track({ key: 'load.hdr', n: sky.id }, new HDRLoader().loadAsync(url), url).then((hdr) => {
+		const p = track({ key: 'load.hdr', n: sky.id }, new HDRLoader().loadAsync(url), url).then(async (hdr) => {
 			hdr.mapping = THREE.EquirectangularReflectionMapping;
+			await filterAhead(hdr);
 			return { bg: hdr, env: pmrem.fromEquirectangular(hdr).texture };
 		});
 		p.catch(() => hdrCache.delete(key));

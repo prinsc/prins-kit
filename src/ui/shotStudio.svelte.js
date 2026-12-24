@@ -57,8 +57,10 @@ export class ShotStudio {
 	get duration() {
 		return Math.max(1, +this.look?.pathDuration || 12);
 	}
-	/** Le sol, en mètres de la scène (le bas du panneau est à 0). */
+	/** Le sol, en mètres de la scène (le bas du panneau est à 0) : celui de la vue si elle le dit (socle), sinon `floorGap`. */
 	get floorY() {
+		const y = this.viewer?.floorY;
+		if (Number.isFinite(y)) return y;
 		return -Math.max(0, +this.look?.floorGap || 0) / 1000;
 	}
 	u(t = this.time) {

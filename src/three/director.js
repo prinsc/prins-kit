@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { evalShot } from './shot.js';
+import { leashControls } from './cameraLeash.js';
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -51,7 +52,7 @@ export class DirectorView {
 		this.container = container;
 		this.onPickKey = onPickKey;
 		this.onMoveKey = onMoveKey;
-		this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+		this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
 		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 		this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 		const dom = this.renderer.domElement;
@@ -63,7 +64,6 @@ export class DirectorView {
 		this.controls.enableDamping = true;
 		this.controls.dampingFactor = 0.1;
 		this.controls.zoomToCursor = true;
-		this.controls.maxDistance = 250;
 		this.controls.addEventListener('change', () => (this.dirty = true));
 		this.controls.addEventListener('start', () => (this.anim = null));
 
@@ -299,6 +299,9 @@ export class DirectorView {
 			if (a.t >= 1) this.anim = null;
 			this.dirty = true;
 		}
+		// on ne se perd pas : le sujet, le trajet et la caméra qui filme restent à portée (`cameraLeash.js`)
+		const b = this.bounds();
+		if (leashControls(this.controls, { min: b.min.toArray(), max: b.max.toArray() }, { share: 0.3, hold: !!this.anim })) this.dirty = true;
 		const moved = this.controls.update();
 		if (this.camChanged()) this.dirty = true;
 		if (moved || this.dirty) {
